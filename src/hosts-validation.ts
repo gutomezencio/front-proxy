@@ -13,8 +13,15 @@ const reservedPorts = [80, 443];
 const hostLabel = /^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$/i;
 const certName = /^[a-z0-9][a-z0-9._-]{0,127}$/i;
 
+// String() on any value without throwing: objects (whose toString may be missing or throw)
+// and null/undefined become ''. Inputs come from JSON, CLI args and MCP calls, so anything goes.
+const asText = (value: unknown): string =>
+  value === null || value === undefined || typeof value === 'object' || typeof value === 'function'
+    ? ''
+    : String(value);
+
 export const normalizeHost = (input: unknown): string =>
-  String(input ?? '')
+  asText(input)
     .trim()
     .toLowerCase()
     .replace(/\.$/, '');
@@ -74,7 +81,7 @@ const checkPort = (value: number | string): { port: number } | { error: string }
 };
 
 const certMessage = (name: unknown): string =>
-  `"${name}" isn't a valid cert name: use letters, digits, dots, hyphens and underscores`;
+  `"${asText(name)}" isn't a valid cert name: use letters, digits, dots, hyphens and underscores`;
 
 // A host as it is stored: already normalized.
 export const hostSchema = z.string().superRefine((host, ctx) => {
@@ -139,7 +146,7 @@ export const validateHost = (host: unknown): string | null => {
 
 // Returns { port } or { error }. Accepts a number or a string of digits.
 export const validatePort = (value: unknown): { port: number; error?: undefined } | { port?: undefined; error: string } => {
-  const result = portSchema.safeParse(typeof value === 'number' ? value : String(value ?? ''));
+  const result = portSchema.safeParse(typeof value === 'number' ? value : asText(value));
 
   return result.success ? { port: result.data } : { error: firstMessage(result.error) };
 };
