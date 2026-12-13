@@ -4,12 +4,24 @@ updates:
     directory: /
     target-branch: develop
     schedule:
-      interval: weekly
+      interval: monthly
+    cooldown:
+      default-days: 7
+      semver-major-days: 30
+    allow:
+      - dependency-type: production
+      - dependency-type: development
+        update-types: ['version-update:semver-minor', 'version-update:semver-major']
     groups:
       dependencies:
         dependency-type: production
+        update-types: [minor, patch]
       dev-dependencies:
         dependency-type: development
+        update-types: [minor]
+      security:
+        applies-to: security-updates
+        patterns: ['*']
     ignore:
       # ts-jest only supports TypeScript < 7 (peer typescript ">=4.3 <7"); lift once it does
       - dependency-name: typescript
@@ -23,7 +35,10 @@ updates:
     directory: /
     target-branch: develop
     schedule:
-      interval: weekly
+      interval: monthly
+    cooldown:
+      default-days: 7
     groups:
       actions:
         patterns: ['*']
+        update-types: [minor, patch]
