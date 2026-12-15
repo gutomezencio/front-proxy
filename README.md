@@ -1,6 +1,7 @@
 <h1><img src="src/admin/favicon.svg" alt="" width="32" height="32"> front-proxy</h1>
 
 [![npm](https://img.shields.io/npm/v/front-proxy)](https://www.npmjs.com/package/front-proxy)
+[![npm downloads](https://img.shields.io/npm/dt/front-proxy)](https://www.npmjs.com/package/front-proxy)
 [![coverage](https://codecov.io/gh/gutomezencio/front-proxy/graph/badge.svg)](https://codecov.io/gh/gutomezencio/front-proxy)
 [![audit](https://github.com/gutomezencio/front-proxy/actions/workflows/audit.yml/badge.svg)](https://github.com/gutomezencio/front-proxy/actions/workflows/audit.yml)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/gutomezencio/front-proxy/badge)](https://scorecard.dev/viewer/?uri=github.com/gutomezencio/front-proxy)
