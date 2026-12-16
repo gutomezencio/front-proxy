@@ -31,7 +31,12 @@ describe('admin page', () => {
 
     Object.keys(headers).forEach((name) => headers[name] === undefined && delete headers[name])
 
-    return hapiServer.inject({ method, url, headers, payload: payload === undefined ? undefined : JSON.stringify(payload) })
+    return hapiServer.inject({
+      method,
+      url,
+      headers,
+      payload: payload === undefined ? undefined : JSON.stringify(payload),
+    })
   }
 
   const get = (url, options = {}) => hapiServer.inject({ url, headers: { host: adminHost }, ...options })
@@ -131,7 +136,9 @@ describe('admin page', () => {
 
   it('rejects malformed bodies and unknown hosts', async () => {
     expect((await send('POST', '/api/hosts', [1, 2])).statusCode).toBe(400)
-    expect(JSON.parse((await send('POST', '/api/hosts', { host: 'a.local' })).payload).error).toBe('Missing fields: port')
+    expect(JSON.parse((await send('POST', '/api/hosts', { host: 'a.local' })).payload).error).toBe(
+      'Missing fields: port',
+    )
     expect((await send('PUT', '/api/hosts/my.local', { port: 4000, host: 'x' })).statusCode).toBe(400)
     expect((await send('PUT', '/api/hosts/my.local', { port: 80 })).statusCode).toBe(400)
     expect((await send('DELETE', '/api/hosts/missing.local')).statusCode).toBe(404)

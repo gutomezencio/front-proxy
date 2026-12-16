@@ -75,17 +75,17 @@ front-proxy                                     # start the proxy
 
 Then open `http://local-dev.livedomain.com` (or `https://` once you've [set up certificates](#https)).
 
-| Command                             | Description                                                          | Needs sudo |
-| ----------------------------------- | -------------------------------------------------------------------- | ---------- |
-| `front-proxy`                       | Start the proxy on ports `80` and `443`, adding your domains to `/etc/hosts` until it stops | Yes |
-| `front-proxy --persist-hosts`       | Same, but keep the domains in `/etc/hosts` after the proxy stops (`-p` for short)          | Yes |
-| `front-proxy --no-admin`            | Start without the [admin page](#admin-page)                          | Yes        |
-| `front-proxy add <host:port>`       | Add a domain to the proxy config                                     | No         |
-| `front-proxy remove <host>`         | Remove a domain from the proxy config                                | No         |
-| `front-proxy list`                  | List the configured domains                                          | No         |
-| `front-proxy generate-certs [host]` | Create HTTPS certificates with mkcert, for one domain or all of them | No         |
-| `front-proxy mcp`                   | Run the [MCP server](#mcp-server) for code assistants, on stdio      | No         |
-| `front-proxy --help`                | Show the help                                                        | No         |
+| Command                             | Description                                                                                 | Needs sudo |
+| ----------------------------------- | ------------------------------------------------------------------------------------------- | ---------- |
+| `front-proxy`                       | Start the proxy on ports `80` and `443`, adding your domains to `/etc/hosts` until it stops | Yes        |
+| `front-proxy --persist-hosts`       | Same, but keep the domains in `/etc/hosts` after the proxy stops (`-p` for short)           | Yes        |
+| `front-proxy --no-admin`            | Start without the [admin page](#admin-page)                                                 | Yes        |
+| `front-proxy add <host:port>`       | Add a domain to the proxy config                                                            | No         |
+| `front-proxy remove <host>`         | Remove a domain from the proxy config                                                       | No         |
+| `front-proxy list`                  | List the configured domains                                                                 | No         |
+| `front-proxy generate-certs [host]` | Create HTTPS certificates with mkcert, for one domain or all of them                        | No         |
+| `front-proxy mcp`                   | Run the [MCP server](#mcp-server) for code assistants, on stdio                             | No         |
+| `front-proxy --help`                | Show the help                                                                               | No         |
 
 Only starting the proxy asks for your password through `sudo`, because it binds ports `80`/`443` and edits `/etc/hosts`. The password isn't stored.
 
@@ -157,15 +157,15 @@ Or add only the MCP server: `claude mcp add front-proxy -- npx -y front-proxy mc
 
 If you installed `front-proxy` globally, `front-proxy mcp` works too. Both share the config in `~/.front-proxy`, but the proxy itself still runs from the global install (see below).
 
-| Tool             | What it does                                                                                         |
-| ---------------- | ---------------------------------------------------------------------------------------------------- |
-| `list_hosts`     | List the configured domains, their ports and certificate status                                      |
-| `add_host`       | Map a domain to a local port (same checks as `front-proxy add`)                                      |
-| `update_host`    | Point a domain to another port                                                                       |
-| `remove_host`    | Remove a domain                                                                                      |
-| `generate_certs` | Create HTTPS certificates with mkcert, for one domain or all of them                                 |
+| Tool             | What it does                                                                                           |
+| ---------------- | ------------------------------------------------------------------------------------------------------ |
+| `list_hosts`     | List the configured domains, their ports and certificate status                                        |
+| `add_host`       | Map a domain to a local port (same checks as `front-proxy add`)                                        |
+| `update_host`    | Point a domain to another port                                                                         |
+| `remove_host`    | Remove a domain                                                                                        |
+| `generate_certs` | Create HTTPS certificates with mkcert, for one domain or all of them                                   |
 | `proxy_status`   | Whether the proxy runs, whether HTTPS is on, whether changes are waiting, and which apps are listening |
-| `apply_config`   | Load the saved config into the running proxy, like **Apply now** on the [admin page](#admin-page)    |
+| `apply_config`   | Load the saved config into the running proxy, like **Apply now** on the [admin page](#admin-page)      |
 
 The MCP server runs as you, without `sudo`, like `add` and `remove`. Its changes are saved to `proxyHosts.json`. To apply them, it calls the running proxy's admin API from `127.0.0.1` with the same per-run token and `Origin` as the admin page. Some things are left to you:
 

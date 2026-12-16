@@ -105,8 +105,12 @@ describe('admin page', () => {
     document.documentElement.innerHTML = html.replace(/^<!doctype html>\s*<html[^>]*>|<\/html>\s*$/gi, '')
     global.fetch = vi.fn(fakeFetch) as unknown as typeof fetch
     // jsdom doesn't implement <dialog> or the clipboard.
-    HTMLDialogElement.prototype.showModal = function showModal() { this.open = true }
-    HTMLDialogElement.prototype.close = function close() { this.open = false }
+    HTMLDialogElement.prototype.showModal = function showModal() {
+      this.open = true
+    }
+    HTMLDialogElement.prototype.close = function close() {
+      this.open = false
+    }
     Object.defineProperty(navigator, 'clipboard', {
       value: { writeText: vi.fn(() => Promise.resolve()) },
       configurable: true,
@@ -130,7 +134,10 @@ describe('admin page', () => {
     const own = row('own.local')
     const plain = row('plain.local')
 
-    expect([...own.querySelectorAll('.links a')].map((a) => a.href)).toEqual(['http://own.local/', 'https://own.local/'])
+    expect([...own.querySelectorAll('.links a')].map((a) => a.href)).toEqual([
+      'http://own.local/',
+      'https://own.local/',
+    ])
     expect(plain.querySelectorAll('.links a')).toHaveLength(1)
     expect(plain.querySelector('.link-disabled').getAttribute('aria-disabled')).toBe('true')
     expect(plain.querySelector('.hint').dataset.tooltip).toMatch(/Needs its own cert/)
@@ -191,7 +198,10 @@ describe('admin page', () => {
     form.elements.port.value = '5000'
     await submit(form)
 
-    expect(api.requests.find(({ method, url }) => method === 'POST' && url === '/api/hosts').body).toEqual({ host: 'new.local', port: 5000 })
+    expect(api.requests.find(({ method, url }) => method === 'POST' && url === '/api/hosts').body).toEqual({
+      host: 'new.local',
+      port: 5000,
+    })
     expect($('#add-error').hidden).toBe(true)
     expect($('#pending').hidden).toBe(false)
     expect(row('new.local').textContent).toContain('Pending add')

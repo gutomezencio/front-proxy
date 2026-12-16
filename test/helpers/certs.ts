@@ -6,10 +6,19 @@ export const writeCert = (keysPath, name, commonName = name) => {
   execFileSync(
     'openssl',
     [
-      'req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-days', '1',
-      '-subj', `/CN=${commonName}`,
-      '-keyout', join(keysPath, `_private-${name}-key.pem`),
-      '-out', join(keysPath, `_private-${name}-cert.pem`),
+      'req',
+      '-x509',
+      '-newkey',
+      'rsa:2048',
+      '-nodes',
+      '-days',
+      '1',
+      '-subj',
+      `/CN=${commonName}`,
+      '-keyout',
+      join(keysPath, `_private-${name}-key.pem`),
+      '-out',
+      join(keysPath, `_private-${name}-cert.pem`),
     ],
     { stdio: 'ignore' },
   )

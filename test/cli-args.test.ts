@@ -17,11 +17,21 @@ describe('parseCliArgs', () => {
   })
 
   it('parses add with host:port', () => {
-    expect(parseCliArgs(['add', 'my.local:3000'])).toEqual({ command: 'add', value: 'my.local:3000', persistHosts: false, admin: true })
+    expect(parseCliArgs(['add', 'my.local:3000'])).toEqual({
+      command: 'add',
+      value: 'my.local:3000',
+      persistHosts: false,
+      admin: true,
+    })
   })
 
   it('parses remove with a host', () => {
-    expect(parseCliArgs(['remove', 'my.local'])).toEqual({ command: 'remove', value: 'my.local', persistHosts: false, admin: true })
+    expect(parseCliArgs(['remove', 'my.local'])).toEqual({
+      command: 'remove',
+      value: 'my.local',
+      persistHosts: false,
+      admin: true,
+    })
   })
 
   it('parses list', () => {
@@ -29,7 +39,12 @@ describe('parseCliArgs', () => {
   })
 
   it('parses generate-certs with and without a host', () => {
-    expect(parseCliArgs(['generate-certs'])).toEqual({ command: 'generate-certs', value: undefined, persistHosts: false, admin: true })
+    expect(parseCliArgs(['generate-certs'])).toEqual({
+      command: 'generate-certs',
+      value: undefined,
+      persistHosts: false,
+      admin: true,
+    })
     expect(parseCliArgs(['generate-certs', 'my.local'])).toEqual({
       command: 'generate-certs',
       value: 'my.local',

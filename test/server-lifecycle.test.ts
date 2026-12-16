@@ -25,7 +25,11 @@ const createServer = (dir, proxyHosts = {}) => {
   return server
 }
 
-const logged = () => vi.mocked(console.log).mock.calls.map(([line]) => line).join('\n')
+const logged = () =>
+  vi
+    .mocked(console.log)
+    .mock.calls.map(([line]) => line)
+    .join('\n')
 
 // The CN of the cert the HTTPS server presents for `servername`.
 const servedCertName = (port, servername) =>
@@ -53,7 +57,8 @@ describe('Server lifecycle', () => {
   afterEach(() => {
     // start() adds stop handlers for these signals; drop them so tests don't leak them.
     stopSignals.forEach((signal) => {
-      process.listeners(signal)
+      process
+        .listeners(signal)
         .filter((listener) => !listeners[signal].includes(listener))
         .forEach((listener) => process.removeListener(signal, listener))
     })
@@ -272,7 +277,10 @@ describe('generateCerts', () => {
 
     const result = await createServer({ 'my.local': { port: 3000 } }).generateCerts(true)
 
-    expect(result).toMatchObject({ created: ['my.local'], failed: [{ name: 'default', error: 'mkcert: default boom' }] })
+    expect(result).toMatchObject({
+      created: ['my.local'],
+      failed: [{ name: 'default', error: 'mkcert: default boom' }],
+    })
   })
 
   it('without a terminal, reports a failed mkcert -install instead of prompting', async () => {
@@ -292,7 +300,13 @@ describe('generateCerts', () => {
 
     missing.mkcertPath = join(bin, 'missing-mkcert')
 
-    expect(await missing.generateCerts(true)).toMatchObject({ ok: false, error: expect.stringContaining('mkcert was not found') })
-    expect(await createServer({}).generateCerts(true)).toMatchObject({ ok: false, error: expect.stringContaining('No hosts configured') })
+    expect(await missing.generateCerts(true)).toMatchObject({
+      ok: false,
+      error: expect.stringContaining('mkcert was not found'),
+    })
+    expect(await createServer({}).generateCerts(true)).toMatchObject({
+      ok: false,
+      error: expect.stringContaining('No hosts configured'),
+    })
   })
 })

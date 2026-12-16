@@ -70,7 +70,10 @@ describe('admin client', () => {
     const reach = await client.reach()
 
     expect(reach).toMatchObject({ running: true, admin: true })
-    expect(reach.running && reach.admin && reach.state.config['my.local']).toEqual({ port: 3000, certStatus: 'default' })
+    expect(reach.running && reach.admin && reach.state.config['my.local']).toEqual({
+      port: 3000,
+      certStatus: 'default',
+    })
   })
 
   it('applies the saved config with the page token', async () => {
@@ -121,7 +124,11 @@ describe('admin client', () => {
 
       const client = createAdminClient({ port: await listen(fake), timeout: 50 })
 
-      expect(await client.reach()).toEqual({ running: true, admin: false, problem: expect.stringContaining('No answer') })
+      expect(await client.reach()).toEqual({
+        running: true,
+        admin: false,
+        problem: expect.stringContaining('No answer'),
+      })
       await expect(client.apply()).rejects.toThrow('No answer')
     })
 

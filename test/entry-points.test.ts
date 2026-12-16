@@ -11,7 +11,9 @@ const { child, spawn } = vi.hoisted(() => {
     on: vi.fn<(event: string, listener: (code: number | null) => void) => void>(),
     kill: vi.fn(),
   }
-  const spawn = vi.fn<(command: string, args: string[], options: { env: NodeJS.ProcessEnv }) => typeof child>(() => child)
+  const spawn = vi.fn<(command: string, args: string[], options: { env: NodeJS.ProcessEnv }) => typeof child>(
+    () => child,
+  )
 
   return { child, spawn }
 })
@@ -42,7 +44,8 @@ describe('entry points', () => {
 
   afterEach(() => {
     signals.forEach((signal) => {
-      process.listeners(signal)
+      process
+        .listeners(signal)
         .filter((listener) => !listeners[signal].includes(listener))
         .forEach((listener) => process.removeListener(signal, listener))
     })

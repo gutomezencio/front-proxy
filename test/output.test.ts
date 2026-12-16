@@ -19,9 +19,7 @@ describe('output', () => {
   it('success prints the check mark, the title and indented details', () => {
     success('Host added', 'my.local → 127.0.0.1:3000', '', 'Restart it.')
 
-    expect(console.log).toHaveBeenCalledWith(
-      '✔ Host added\n  my.local → 127.0.0.1:3000\n\n  Restart it.\n',
-    )
+    expect(console.log).toHaveBeenCalledWith('✔ Host added\n  my.local → 127.0.0.1:3000\n\n  Restart it.\n')
   })
 
   it('error prints to stderr with a cross', () => {
