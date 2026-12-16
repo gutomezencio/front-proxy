@@ -394,7 +394,7 @@ $('#add-form').addEventListener('submit', async (event) => {
     })
     form.reset()
     render()
-    loadPorts()
+    void loadPorts()
     showMessage(`${host} added. Apply the changes or restart front-proxy to use it.`)
   } catch (err) {
     errorLine.textContent = (err as Error).message
@@ -434,8 +434,8 @@ $('#apply').addEventListener('click', async (event) => {
 // Picks up changes made with the CLI (add, remove, generate-certs) while the page is open.
 const refresh = () => {
   if (document.hidden) return
-  if (!editing) loadState()
-  loadPorts()
+  if (!editing) void loadState()
+  void loadPorts()
 }
 
 document.addEventListener('visibilitychange', refresh)
@@ -443,4 +443,4 @@ window.addEventListener('focus', refresh)
 setInterval(refresh, 5000)
 
 hydrateIcons()
-loadState().then(loadPorts)
+void loadState().then(loadPorts)

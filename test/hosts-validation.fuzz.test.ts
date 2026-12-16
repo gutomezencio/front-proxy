@@ -16,7 +16,7 @@ import {
 const tricky = (maxLength) =>
   fc.oneof(
     fc.string({ unit: 'binary', maxLength }),
-    fc.string({ unit: fc.constantFrom(...'aZ09.-_ \t\n\r#*/\\:\0'), maxLength }),
+    fc.string({ unit: fc.constantFrom(...'aZ09.-_ \t\n\r#*/\\:\0'.split('')), maxLength }),
   )
 
 const label = fc.stringMatching(/^[a-z0-9]([a-z0-9-]{0,20}[a-z0-9])?$/)

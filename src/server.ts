@@ -336,20 +336,18 @@ export default class Server {
       registerAdmin(server, this)
     }
 
-    const proxy = this
-
     server.route({
       method: '*',
       path: '/{path*}',
       options: {
-        handler(request, h) {
+        handler: (request, h) => {
           const [host] = String(request.headers.host ?? '').split(':')
           // hasOwn: a Host like "constructor" must not match Object.prototype.
-          const activeHosts = proxy.activeHosts ?? {}
+          const activeHosts = this.activeHosts ?? {}
           const target = Object.hasOwn(activeHosts, host) ? activeHosts[host] : null
 
           if (!target) {
-            const adminHint = proxy.adminEnabled ? ` Manage the hosts at http://${adminHost}` : ''
+            const adminHint = this.adminEnabled ? ` Manage the hosts at http://${adminHost}` : ''
 
             return h.response(`front-proxy: no proxy rule for host "${host}".${adminHint}`).code(502)
           }

@@ -44,7 +44,7 @@ export const portProblem = (value: unknown): string | null => {
 
 // Rows for every host in the config or active in the proxy, sorted, with what changed.
 export const hostRows = ({ config, active }: { config: DescribedHosts; active: DescribedHosts }): HostRow[] => {
-  const names = [...new Set([...Object.keys(config), ...Object.keys(active)])].sort()
+  const names = [...new Set([...Object.keys(config), ...Object.keys(active)])].toSorted()
 
   return names.map((host) => {
     const configEntry = config[host]

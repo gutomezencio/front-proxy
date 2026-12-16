@@ -7,15 +7,17 @@ import { join } from 'path'
 // copy. child_process is mocked: nothing is spawned and mkcert never runs.
 
 const { child, spawn } = vi.hoisted(() => {
-  const child = {
+  const fakeChild = {
     on: vi.fn<(event: string, listener: (code: number | null) => void) => void>(),
     kill: vi.fn(),
   }
-  const spawn = vi.fn<(command: string, args: string[], options: { env: NodeJS.ProcessEnv }) => typeof child>(
-    () => child,
-  )
 
-  return { child, spawn }
+  return {
+    child: fakeChild,
+    spawn: vi.fn<(command: string, args: string[], options: { env: NodeJS.ProcessEnv }) => typeof fakeChild>(
+      () => fakeChild,
+    ),
+  }
 })
 
 vi.mock('child_process', () => ({

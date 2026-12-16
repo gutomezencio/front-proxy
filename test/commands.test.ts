@@ -37,9 +37,9 @@ describe('commands', () => {
   it('dispatches each command to the server', async () => {
     const server = fakeServer()
 
-    runCommand({ command: 'add', value: 'my.local:3000' }, server)
-    runCommand({ command: 'remove', value: 'My.Local:3000' }, server)
-    runCommand({ command: 'list' }, server)
+    await runCommand({ command: 'add', value: 'my.local:3000' }, server)
+    await runCommand({ command: 'remove', value: 'My.Local:3000' }, server)
+    await runCommand({ command: 'list' }, server)
     await runCommand({ command: 'generate-certs' }, server)
     await runCommand({ command: 'generate-certs', value: 'My.Local' }, server)
     await runCommand({ command: 'start', persistHosts: true, admin: false }, server)

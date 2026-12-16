@@ -10,7 +10,7 @@ export const useStderr = (on = true) => {
 
 const output = () => (toStderr ? process.stderr : process.stdout)
 
-const isTTY = () => Boolean(output().isTTY)
+const isTTY = () => output().isTTY ?? false
 
 // The spinner only animates on stdout; on stderr it would mix with the MCP client's logs.
 const canAnimate = () => !toStderr && isTTY()
@@ -29,8 +29,11 @@ const colorEnabled = () => {
 
 const style =
   (open: number, close: number) =>
-  (text: unknown): string =>
-    colorEnabled() ? `\x1b[${open}m${text}\x1b[${close}m` : String(text)
+  (text: unknown): string => {
+    const value = String(text)
+
+    return colorEnabled() ? `\x1b[${open}m${value}\x1b[${close}m` : value
+  }
 
 export const colors = {
   green: style(32, 39),

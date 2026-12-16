@@ -196,7 +196,7 @@ describe('generateCerts', () => {
     fs.rmSync(bin, { recursive: true, force: true })
   })
 
-  const createServer = (proxyHosts) => {
+  const certServer = (proxyHosts) => {
     const server = new Server()
 
     server.proxyHostsPath = join(dir, 'proxyHosts.json')
@@ -210,7 +210,7 @@ describe('generateCerts', () => {
   const config = (server) => JSON.parse(fs.readFileSync(server.proxyHostsPath, 'utf8'))
 
   it('creates the default cert and one cert per host, and sets "cert" in the config', async () => {
-    const server = createServer({ 'my.local': { port: 3000 }, 'api.local': { port: 4000 } })
+    const server = certServer({ 'my.local': { port: 3000 }, 'api.local': { port: 4000 } })
 
     await server.generateCerts(true)
 
@@ -221,7 +221,7 @@ describe('generateCerts', () => {
   })
 
   it('warns when the host is not in the config yet', async () => {
-    const server = createServer({})
+    const server = certServer({})
 
     await server.generateCerts('new.local')
 
@@ -231,7 +231,7 @@ describe('generateCerts', () => {
   })
 
   it('reports a failed cert and leaves that host unchanged', async () => {
-    const server = createServer({ 'fail.local': { port: 3000 } })
+    const server = certServer({ 'fail.local': { port: 3000 } })
 
     await server.generateCerts(true)
 
@@ -241,13 +241,13 @@ describe('generateCerts', () => {
   })
 
   it('needs at least one host', async () => {
-    await createServer({}).generateCerts(true)
+    await certServer({}).generateCerts(true)
 
     expect(vi.mocked(console.error).mock.calls[0][0]).toContain('No hosts configured')
   })
 
   it('explains how to install mkcert when it is not on the PATH', async () => {
-    const server = createServer({ 'my.local': { port: 3000 } })
+    const server = certServer({ 'my.local': { port: 3000 } })
 
     server.mkcertPath = join(bin, 'missing-mkcert')
     await server.generateCerts(true)
@@ -256,7 +256,7 @@ describe('generateCerts', () => {
   })
 
   it('returns what it created, what failed and what is not configured yet', async () => {
-    const server = createServer({ 'my.local': { port: 3000 }, 'fail.local': { port: 4000 } })
+    const server = certServer({ 'my.local': { port: 3000 }, 'fail.local': { port: 4000 } })
 
     expect(await server.generateCerts(true, { interactive: false })).toEqual({
       ok: true,
@@ -275,7 +275,7 @@ describe('generateCerts', () => {
   it('reports a failed default cert and still creates the host certs', async () => {
     failFakeMkcert(bin, 'default')
 
-    const result = await createServer({ 'my.local': { port: 3000 } }).generateCerts(true)
+    const result = await certServer({ 'my.local': { port: 3000 } }).generateCerts(true)
 
     expect(result).toMatchObject({
       created: ['my.local'],
@@ -286,7 +286,7 @@ describe('generateCerts', () => {
   it('without a terminal, reports a failed mkcert -install instead of prompting', async () => {
     failFakeMkcert(bin, 'install')
 
-    const server = createServer({ 'my.local': { port: 3000 } })
+    const server = certServer({ 'my.local': { port: 3000 } })
     const result = await server.generateCerts(true, { interactive: false })
 
     expect(result.ok).toBe(false)
@@ -296,7 +296,7 @@ describe('generateCerts', () => {
   })
 
   it('reports errors as results too', async () => {
-    const missing = createServer({ 'my.local': { port: 3000 } })
+    const missing = certServer({ 'my.local': { port: 3000 } })
 
     missing.mkcertPath = join(bin, 'missing-mkcert')
 
@@ -304,7 +304,7 @@ describe('generateCerts', () => {
       ok: false,
       error: expect.stringContaining('mkcert was not found'),
     })
-    expect(await createServer({}).generateCerts(true)).toMatchObject({
+    expect(await certServer({}).generateCerts(true)).toMatchObject({
       ok: false,
       error: expect.stringContaining('No hosts configured'),
     })

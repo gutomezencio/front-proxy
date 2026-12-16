@@ -131,9 +131,7 @@ export const registerAdmin = (server: HapiServer, proxy: Server) => {
 
   route('GET', '/api/state', () => getState(proxy))
 
-  route('GET', '/api/status', () =>
-    hostStatuses({ ...(proxy.activeHosts ?? {}), ...proxy.loadProxyHosts({ quiet: true }) }),
-  )
+  route('GET', '/api/status', () => hostStatuses({ ...proxy.activeHosts, ...proxy.loadProxyHosts({ quiet: true }) }))
 
   route(
     'POST',
