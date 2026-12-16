@@ -251,6 +251,7 @@ npm run build                # compile src/ to dist/ and copy the admin page's s
 npm start                    # build, then run the proxy from dist/, without the sudo wrapper
 npm run dev                  # same, rebuilding and restarting on file changes
 npm run start:root -- list   # build, then run through the sudo wrapper, like the installed CLI
+npm run generate-certs -- host  # create a cert, safe while the proxy runs (omit the host for all)
 npm run typecheck            # type-check src/ and test/
 npm run lint                 # lint with oxlint, type-aware rules included (lint:fix fixes what it can)
 npm run format               # format with oxfmt (format:check only checks)

@@ -49,6 +49,7 @@
     "dev": "npm run build && (tsc -p tsconfig.build.json --watch --preserveWatchOutput & node --watch-path=dist dist/proxy-server.js)",
     "start": "npm run build && node dist/proxy-server.js",
     "start:root": "npm run build && node dist/start.js",
+    "generate-certs": "[ -f dist/proxy-server.js ] || npm run build; node dist/proxy-server.js generate-certs",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "build:mcpb": "npm run build && node scripts/build-mcpb.js",

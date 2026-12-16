@@ -15,6 +15,7 @@ npm run typecheck              # tsc on src/ (tsconfig.json) and on test/ (test/
 npm start                      # build, then node dist/proxy-server.js (run the proxy, no sudo wrapper)
 npm run dev                    # build, then tsc --watch + node --watch-path=dist
 npm run start:root             # build, then dist/start.js: re-runs proxy-server.js under sudo (like the real CLI)
+npm run generate-certs -- host  # node dist/proxy-server.js generate-certs; builds only if dist/ is missing, so a running proxy keeps its admin files
 npm run lint                   # oxlint with type-aware rules (.oxlintrc.json); lint:fix applies the safe fixes
 npm run format                 # oxfmt (.oxfmtrc.json); format:check only checks, as CI does
 npm test                       # vitest run, tests in test/ (npm test -- test/server.test.ts for one file)
