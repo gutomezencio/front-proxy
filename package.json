@@ -1,6 +1,13 @@
 {
   "name": "front-proxy",
-  "version": "0.8.0",
+  "version": "0.8.3",
+  "mcpName": "io.github.gutomezencio/front-proxy",
+  "type": "module",
+  "license": "MIT",
+  "author": {
+    "name": "Guto Mezêncio",
+    "email": "gutomezencio@gmail.com"
+  },
   "description": "Map/link custom local domains to apps running on local ports, at the OS level. Includes an MCP server so code assistants can manage the domains.",
   "keywords": [
     "ai-agents",
