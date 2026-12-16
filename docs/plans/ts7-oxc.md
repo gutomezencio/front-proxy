@@ -30,13 +30,13 @@ Order rationale: Vitest first, still on TS 6, so test regressions aren't mixed w
 - [x] Commit
 
 ## Phase 2 — TypeScript 7
-- [ ] Before bumping: `npm run build && cp -r dist /private/tmp/…/dist-ts6` (scratchpad) for an emit diff
-- [ ] `typescript` → `^7.0.2`. Remove `esModuleInterop` from `tsconfig.json` (deprecated in 6, removed in 7; always on). Fix any other TS7 config errors (`tsc` reports removed options as TS5102)
-- [ ] `npm run typecheck` (both configs), fix new type errors
-- [ ] `npm run build`, `diff -r` against the TS 6 dist; review any emit differences. Check `npm run dev` (`tsc --watch`) still works
-- [ ] `.github/dependabot.yml`: drop the `typescript >=7` ignore and its comment
-- [ ] `npm test`, `npm run build:mcpb`, `npm pack --dry-run` green
-- [ ] Commit
+- [x] Before bumping: `npm run build && cp -r dist /private/tmp/…/dist-ts6` (scratchpad) for an emit diff
+- [x] `typescript` → `^7.0.2`. Remove `esModuleInterop` from `tsconfig.json` (deprecated in 6, removed in 7; always on). Fix any other TS7 config errors (`tsc` reports removed options as TS5102)
+- [x] `npm run typecheck` (both configs), fix new type errors
+- [x] `npm run build`, `diff -r` against the TS 6 dist; review any emit differences. Check `npm run dev` (`tsc --watch`) still works
+- [x] `.github/dependabot.yml`: drop the `typescript >=7` ignore and its comment
+- [x] `npm test`, `npm run build:mcpb`, `npm pack --dry-run` green
+- [x] Commit
 
 ## Phase 3 — oxfmt
 - [ ] Add `oxfmt` devDep; `.oxfmtrc.json` matching current style (no semicolons, single quotes, 2-space indent; pick `printWidth` that minimizes churn — try 100 and 120 and compare `git diff --stat`)
@@ -76,3 +76,4 @@ Keep config/code comments minimal (user preference); explain choices in the PR b
 - Coverage re-baselined (Jest v8 → Vitest 5 v8 with AST-aware remapping, which counts small callbacks Jest didn't): statements 99.9→99.2, branches 96.7→96.2, functions 100→97.6, lines 99.9→99.8. Newly counted gaps, a candidate follow-up: `hosts-config.ts:135` (socket timeout), `server.ts:196` (signal handler), `admin/app.ts:36,109-110,145,313,383,499` (json catch, timers, early returns).
 - `hosts-validation.fuzz.test.ts`: fast-check reads a property's return value, and Vitest's `expect()` returns one where Jest's returned `undefined`, so the expression-bodied property now has a block body.
 - `child_process` (bare specifier, as `src/` imports it) is the only mock `entry-points.test.ts` needs; `vi.resetModules()` keeps the mock registry.
+- Phase 2: TS 7.0.2 typechecks both configs with no new errors, and accepted `esModuleInterop: true` (only `false` is an error); removed anyway since it's always on. `dist/` is byte-identical to the TS 6 build. `tsc --watch` works.
