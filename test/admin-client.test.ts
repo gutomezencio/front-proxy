@@ -1,4 +1,4 @@
-import { jest } from '@jest/globals'
+import { vi } from 'vitest'
 import fs from 'fs'
 import http from 'http'
 import os from 'os'
@@ -54,13 +54,13 @@ describe('admin client', () => {
   beforeEach(() => {
     dir = fs.mkdtempSync(join(os.tmpdir(), 'front-proxy-'))
     hapiServer = null
-    jest.spyOn(console, 'log').mockImplementation(() => {})
-    jest.spyOn(console, 'warn').mockImplementation(() => {})
+    vi.spyOn(console, 'log').mockImplementation(() => {})
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
   })
 
   afterEach(async () => {
     await hapiServer?.stop()
-    jest.restoreAllMocks()
+    vi.restoreAllMocks()
     fs.rmSync(dir, { recursive: true, force: true })
   })
 
@@ -70,7 +70,10 @@ describe('admin client', () => {
     const reach = await client.reach()
 
     expect(reach).toMatchObject({ running: true, admin: true })
-    expect(reach.running && reach.admin && reach.state.config['my.local']).toEqual({ port: 3000, certStatus: 'default' })
+    expect(reach.running && reach.admin && reach.state.config['my.local']).toEqual({
+      port: 3000,
+      certStatus: 'default',
+    })
   })
 
   it('applies the saved config with the page token', async () => {
@@ -121,7 +124,11 @@ describe('admin client', () => {
 
       const client = createAdminClient({ port: await listen(fake), timeout: 50 })
 
-      expect(await client.reach()).toEqual({ running: true, admin: false, problem: expect.stringContaining('No answer') })
+      expect(await client.reach()).toEqual({
+        running: true,
+        admin: false,
+        problem: expect.stringContaining('No answer'),
+      })
       await expect(client.apply()).rejects.toThrow('No answer')
     })
 

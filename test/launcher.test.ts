@@ -12,7 +12,10 @@ describe('launcher', () => {
 
   it('rebuilds the arguments for proxy-server.js', () => {
     expect(commandArgs({ command: 'start', persistHosts: false, admin: true })).toEqual([])
-    expect(commandArgs({ command: 'start', persistHosts: true, admin: false })).toEqual(['--persist-hosts', '--no-admin'])
+    expect(commandArgs({ command: 'start', persistHosts: true, admin: false })).toEqual([
+      '--persist-hosts',
+      '--no-admin',
+    ])
     expect(commandArgs({ command: 'add', value: 'my.local:3000' })).toEqual(['add', 'my.local:3000'])
     expect(commandArgs({ command: 'generate-certs' })).toEqual(['generate-certs'])
     expect(commandArgs({ command: 'mcp' })).toEqual(['mcp'])

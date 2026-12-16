@@ -1,4 +1,4 @@
-import { jest } from '@jest/globals'
+import { vi } from 'vitest'
 import type { AddressInfo } from 'net'
 import fs from 'fs'
 import http from 'http'
@@ -31,15 +31,20 @@ describe('admin page', () => {
 
     Object.keys(headers).forEach((name) => headers[name] === undefined && delete headers[name])
 
-    return hapiServer.inject({ method, url, headers, payload: payload === undefined ? undefined : JSON.stringify(payload) })
+    return hapiServer.inject({
+      method,
+      url,
+      headers,
+      payload: payload === undefined ? undefined : JSON.stringify(payload),
+    })
   }
 
   const get = (url, options = {}) => hapiServer.inject({ url, headers: { host: adminHost }, ...options })
 
   beforeEach(async () => {
     dir = fs.mkdtempSync(join(os.tmpdir(), 'front-proxy-'))
-    jest.spyOn(console, 'log').mockImplementation(() => {})
-    jest.spyOn(console, 'warn').mockImplementation(() => {})
+    vi.spyOn(console, 'log').mockImplementation(() => {})
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
 
     target = http.createServer((req, res) => res.end(`hello from ${req.url}`))
     await new Promise<void>((done) => target.listen(0, '127.0.0.1', done))
@@ -62,7 +67,7 @@ describe('admin page', () => {
   afterEach(async () => {
     await hapiServer.stop()
     await new Promise<void>((done) => target.close(() => done()))
-    jest.restoreAllMocks()
+    vi.restoreAllMocks()
     fs.rmSync(dir, { recursive: true, force: true })
   })
 
@@ -131,7 +136,9 @@ describe('admin page', () => {
 
   it('rejects malformed bodies and unknown hosts', async () => {
     expect((await send('POST', '/api/hosts', [1, 2])).statusCode).toBe(400)
-    expect(JSON.parse((await send('POST', '/api/hosts', { host: 'a.local' })).payload).error).toBe('Missing fields: port')
+    expect(JSON.parse((await send('POST', '/api/hosts', { host: 'a.local' })).payload).error).toBe(
+      'Missing fields: port',
+    )
     expect((await send('PUT', '/api/hosts/my.local', { port: 4000, host: 'x' })).statusCode).toBe(400)
     expect((await send('PUT', '/api/hosts/my.local', { port: 80 })).statusCode).toBe(400)
     expect((await send('DELETE', '/api/hosts/missing.local')).statusCode).toBe(404)

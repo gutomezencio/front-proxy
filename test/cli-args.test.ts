@@ -1,4 +1,4 @@
-import { jest } from '@jest/globals'
+import { vi } from 'vitest'
 import { parseCliArgs } from '../src/cli-args.js'
 
 describe('parseCliArgs', () => {
@@ -17,11 +17,21 @@ describe('parseCliArgs', () => {
   })
 
   it('parses add with host:port', () => {
-    expect(parseCliArgs(['add', 'my.local:3000'])).toEqual({ command: 'add', value: 'my.local:3000', persistHosts: false, admin: true })
+    expect(parseCliArgs(['add', 'my.local:3000'])).toEqual({
+      command: 'add',
+      value: 'my.local:3000',
+      persistHosts: false,
+      admin: true,
+    })
   })
 
   it('parses remove with a host', () => {
-    expect(parseCliArgs(['remove', 'my.local'])).toEqual({ command: 'remove', value: 'my.local', persistHosts: false, admin: true })
+    expect(parseCliArgs(['remove', 'my.local'])).toEqual({
+      command: 'remove',
+      value: 'my.local',
+      persistHosts: false,
+      admin: true,
+    })
   })
 
   it('parses list', () => {
@@ -29,7 +39,12 @@ describe('parseCliArgs', () => {
   })
 
   it('parses generate-certs with and without a host', () => {
-    expect(parseCliArgs(['generate-certs'])).toEqual({ command: 'generate-certs', value: undefined, persistHosts: false, admin: true })
+    expect(parseCliArgs(['generate-certs'])).toEqual({
+      command: 'generate-certs',
+      value: undefined,
+      persistHosts: false,
+      admin: true,
+    })
     expect(parseCliArgs(['generate-certs', 'my.local'])).toEqual({
       command: 'generate-certs',
       value: 'my.local',
@@ -43,8 +58,8 @@ describe('parseCliArgs', () => {
   })
 
   it('rejects unknown commands and --flags', () => {
-    jest.spyOn(console, 'error').mockImplementation(() => {})
-    jest.spyOn(process, 'exit').mockImplementation((code) => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    vi.spyOn(process, 'exit').mockImplementation((code) => {
       throw new Error(`exit ${code}`)
     })
 
@@ -53,6 +68,6 @@ describe('parseCliArgs', () => {
     expect(() => parseCliArgs(['add', 'my.local:3000', '--persist-hosts'])).toThrow('exit 1')
     expect(() => parseCliArgs(['mcp', 'extra'])).toThrow('exit 1')
 
-    jest.restoreAllMocks()
+    vi.restoreAllMocks()
   })
 })

@@ -3,49 +3,49 @@
 // from the real MCP server, so the manifest can't drift from it.
 // Run after `npm run build` (npm run build:mcpb does both). publish.yml attaches the bundle
 // to each GitHub release.
-import { execFileSync } from 'child_process';
-import fs from 'fs';
-import { resolve } from 'path';
+import { execFileSync } from 'child_process'
+import fs from 'fs'
+import { resolve } from 'path'
 
-const root = resolve(import.meta.dirname, '..');
-const stage = resolve(root, 'mcpb');
-const output = resolve(root, 'front-proxy.mcpb');
-const pkg = JSON.parse(fs.readFileSync(resolve(root, 'package.json'), 'utf8'));
-const run = (command, args, options = {}) => execFileSync(command, args, { cwd: root, stdio: 'inherit', ...options });
+const root = resolve(import.meta.dirname, '..')
+const stage = resolve(root, 'mcpb')
+const output = resolve(root, 'front-proxy.mcpb')
+const pkg = JSON.parse(fs.readFileSync(resolve(root, 'package.json'), 'utf8'))
+const run = (command, args, options = {}) => execFileSync(command, args, { cwd: root, stdio: 'inherit', ...options })
 
 // The tools as the server registers them, read through an in-memory MCP client.
 const listTools = async () => {
-  const { Client } = await import('@modelcontextprotocol/sdk/client/index.js');
-  const { InMemoryTransport } = await import('@modelcontextprotocol/sdk/inMemory.js');
-  const { createMcpServer } = await import(resolve(root, 'dist', 'mcp.js'));
-  const { default: Server } = await import(resolve(root, 'dist', 'server.js'));
-  const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
-  const client = new Client({ name: 'build-mcpb', version: pkg.version });
+  const { Client } = await import('@modelcontextprotocol/sdk/client/index.js')
+  const { InMemoryTransport } = await import('@modelcontextprotocol/sdk/inMemory.js')
+  const { createMcpServer } = await import(resolve(root, 'dist', 'mcp.js'))
+  const { default: Server } = await import(resolve(root, 'dist', 'server.js'))
+  const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair()
+  const client = new Client({ name: 'build-mcpb', version: pkg.version })
 
-  await createMcpServer(new Server()).connect(serverTransport);
-  await client.connect(clientTransport);
+  await createMcpServer(new Server()).connect(serverTransport)
+  await client.connect(clientTransport)
 
-  const { tools } = await client.listTools();
+  const { tools } = await client.listTools()
 
-  await client.close();
+  await client.close()
 
-  return tools.map(({ name, description }) => ({ name, description }));
-};
+  return tools.map(({ name, description }) => ({ name, description }))
+}
 
-fs.rmSync(stage, { recursive: true, force: true });
-fs.rmSync(output, { force: true });
-fs.mkdirSync(stage);
+fs.rmSync(stage, { recursive: true, force: true })
+fs.rmSync(output, { force: true })
+fs.mkdirSync(stage)
 
-fs.cpSync(resolve(root, 'dist'), resolve(stage, 'dist'), { recursive: true });
-fs.copyFileSync(resolve(root, 'LICENSE'), resolve(stage, 'LICENSE'));
-fs.copyFileSync(resolve(root, 'assets', 'icon.png'), resolve(stage, 'icon.png'));
-fs.copyFileSync(resolve(root, 'package-lock.json'), resolve(stage, 'package-lock.json'));
+fs.cpSync(resolve(root, 'dist'), resolve(stage, 'dist'), { recursive: true })
+fs.copyFileSync(resolve(root, 'LICENSE'), resolve(stage, 'LICENSE'))
+fs.copyFileSync(resolve(root, 'assets', 'icon.png'), resolve(stage, 'icon.png'))
+fs.copyFileSync(resolve(root, 'package-lock.json'), resolve(stage, 'package-lock.json'))
 
 // No scripts: prepack would try to build again from src/, which isn't staged.
-const { scripts, devDependencies, ...runtimePkg } = pkg;
+const { scripts, devDependencies, ...runtimePkg } = pkg
 
-fs.writeFileSync(resolve(stage, 'package.json'), `${JSON.stringify(runtimePkg, null, 2)}\n`);
-run('npm', ['ci', '--omit=dev', '--ignore-scripts', '--no-audit', '--no-fund'], { cwd: stage });
+fs.writeFileSync(resolve(stage, 'package.json'), `${JSON.stringify(runtimePkg, null, 2)}\n`)
+run('npm', ['ci', '--omit=dev', '--ignore-scripts', '--no-audit', '--no-fund'], { cwd: stage })
 
 const manifest = {
   manifest_version: '0.3',
@@ -75,11 +75,11 @@ const manifest = {
     platforms: pkg.os,
     runtimes: { node: pkg.engines.node },
   },
-};
+}
 
-fs.writeFileSync(resolve(stage, 'manifest.json'), `${JSON.stringify(manifest, null, 2)}\n`);
+fs.writeFileSync(resolve(stage, 'manifest.json'), `${JSON.stringify(manifest, null, 2)}\n`)
 
-const mcpb = resolve(root, 'node_modules', '.bin', 'mcpb');
+const mcpb = resolve(root, 'node_modules', '.bin', 'mcpb')
 
-run(mcpb, ['validate', resolve(stage, 'manifest.json')]);
-run(mcpb, ['pack', stage, output]);
+run(mcpb, ['validate', resolve(stage, 'manifest.json')])
+run(mcpb, ['pack', stage, output])

@@ -57,7 +57,9 @@ describe('release metadata', () => {
     const [, vscodeUrl] = readme.match(/vscode\.dev\/redirect\?url=([^)]+)\)/)!
     const vscodeConfig = decodeURIComponent(decodeURIComponent(vscodeUrl)).replace(/^vscode:mcp\/install\?/, '')
 
-    expect(unpinned(JSON.parse(Buffer.from(decodeURIComponent(cursorConfig), 'base64').toString('utf8')))).toEqual(mcpCommand)
+    expect(unpinned(JSON.parse(Buffer.from(decodeURIComponent(cursorConfig), 'base64').toString('utf8')))).toEqual(
+      mcpCommand,
+    )
     expect(JSON.parse(vscodeConfig)).toMatchObject({ name: 'front-proxy' })
     expect(unpinned(JSON.parse(vscodeConfig))).toEqual(mcpCommand)
     expect(readme).toContain('releases/latest/download/front-proxy.mcpb')
