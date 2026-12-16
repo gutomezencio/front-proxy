@@ -36,6 +36,9 @@ npm run sync-version           # copy package.json's version into server.json an
 #    attaches both to the release with their Sigstore provenance bundle
 #    (.sigstore.json). Last, it lists the version in the official MCP Registry
 #    with a pinned, checksum-verified mcp-publisher (login github-oidc).
+# 3. Merge the "Sync vX.Y.Z into develop" PR that Publish opens (main → develop),
+#    so develop carries the new version. PRs opened with GITHUB_TOKEN don't
+#    trigger CI, so close and reopen it if a required check is waiting.
 # Don't bump the version locally, and don't edit versions in server.json or
 # plugins/ by hand: test/release-metadata.test.ts fails when they drift.
 
