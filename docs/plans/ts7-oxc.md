@@ -1,0 +1,75 @@
+# TypeScript 7 + oxc tooling (oxlint, oxfmt, Vitest on oxc)
+
+## Context
+TypeScript is pinned to `~6.0.3` because `ts-jest` (peer `typescript >=4.3 <7`) can't run with TS 7, and Dependabot ignores `typescript >=7`. TS 7.0.2 is out. The repo also has no linter or formatter. Goal: TS 7 for typecheck/build, Jest → Vitest (Vite 8 transforms TS with oxc, which removes the ts-jest blocker), **oxlint** (with type-aware rules via `oxlint-tsgolint`, which runs on typescript-go and so matches TS 7) and **oxfmt**, all enforced in CI.
+
+Decisions made: test runner → **Vitest**; progress tracker → **committed file `docs/plans/ts7-oxc.md`**, deleted in the last phase.
+
+## How resuming works
+This file is the tracker. Tick each box as it's done. Each phase ends with a commit that also ticks its boxes. To resume in a new session: *"Read docs/plans/ts7-oxc.md and continue from the first unchecked step."* Notes worth keeping (e.g. a re-baselined coverage number, a disabled lint rule and why) go under a `## Notes` heading in that file, not in chat. Work happens on branch `chore/ts7-oxc` off `develop`; PR targets `develop`.
+
+Order rationale: Vitest first, still on TS 6, so test regressions aren't mixed with compiler changes; then TS 7; formatter before linter so lint fixes land on formatted code.
+
+---
+
+## Phase 0 — Setup
+- [x] `git switch develop && git pull && git switch -c chore/ts7-oxc`
+- [x] Write `docs/plans/ts7-oxc.md` (this checklist); commit
+
+## Phase 1 — Jest → Vitest (still TS 6)
+- [ ] devDeps: add `vitest`, `@vitest/coverage-v8`, `jsdom`; remove `jest`, `ts-jest`, `@jest/globals`, `@types/jest`, `jest-environment-jsdom` (check current versions via Context7/npm first)
+- [ ] `vitest.config.ts`: `include: ['test/**/*.test.ts']`, `globals: true`, exclude `dist/`, `mcpb/`; coverage `provider: 'v8'`, `include: ['src/**/*.ts']`, reporters `text` + `lcov`, same thresholds as the `jest.coverageThreshold` block. Remove the `jest` block from `package.json`. Vite resolves `.js` imports to `.ts`, so no `moduleNameMapper` equivalent should be needed
+- [ ] Scripts: `"test": "vitest run"`, `"test:coverage": "vitest run --coverage"` (drop `--experimental-vm-modules`)
+- [ ] `test/tsconfig.json`: `types: ["node", "vitest/globals"]`; include `../vitest.config.ts` so it's typechecked
+- [ ] Mechanical swaps across `test/**`: `import { jest } from '@jest/globals'` → `import { vi } from 'vitest'`; `jest.fn/spyOn/mocked/restoreAllMocks/useFakeTimers/useRealTimers/advanceTimersByTime/resetModules` → `vi.*` (~90 call sites, 1:1)
+- [ ] `test/admin-app.test.ts`: `@jest-environment jsdom` → `@vitest-environment jsdom`
+- [ ] `test/commands.test.ts`: `jest.unstable_mockModule('../src/mcp.js', …)` + dynamic import → `vi.mock` (hoisted; use `vi.hoisted` for the `startMcpServer` fn)
+- [ ] `test/entry-points.test.ts`: `child_process` mock + `resetModules` per test → `vi.mock('child_process', …)` (check whether `node:child_process` also needs mocking) with `vi.resetModules()` + re-import per test
+- [ ] Revisit `test/helpers/fake-mkcert.ts` comment about Jest's sandboxed `process.env` (Vitest doesn't sandbox it; keep marker files, just fix the wording if it mentions Jest)
+- [ ] `npm test`, `npm run test:coverage`, `npm run typecheck` green. If v8 coverage numbers shift under Vitest, re-baseline thresholds to the new actuals and record old→new in Notes
+- [ ] Commit
+
+## Phase 2 — TypeScript 7
+- [ ] Before bumping: `npm run build && cp -r dist /private/tmp/…/dist-ts6` (scratchpad) for an emit diff
+- [ ] `typescript` → `^7.0.2`. Remove `esModuleInterop` from `tsconfig.json` (deprecated in 6, removed in 7; always on). Fix any other TS7 config errors (`tsc` reports removed options as TS5102)
+- [ ] `npm run typecheck` (both configs), fix new type errors
+- [ ] `npm run build`, `diff -r` against the TS 6 dist; review any emit differences. Check `npm run dev` (`tsc --watch`) still works
+- [ ] `.github/dependabot.yml`: drop the `typescript >=7` ignore and its comment
+- [ ] `npm test`, `npm run build:mcpb`, `npm pack --dry-run` green
+- [ ] Commit
+
+## Phase 3 — oxfmt
+- [ ] Add `oxfmt` devDep; `.oxfmtrc.json` matching current style (no semicolons, single quotes, 2-space indent; pick `printWidth` that minimizes churn — try 100 and 120 and compare `git diff --stat`)
+- [ ] Ignore: `dist/`, `mcpb/`, `coverage/`, `src/admin/vendor/`, `package-lock.json`. Decide on markdown/YAML (format if the diff is clean; otherwise TS/JS/JSON only) and record the choice in Notes
+- [ ] Scripts: `"format": "oxfmt"`, `"format:check": "oxfmt --check"`
+- [ ] Commit config alone, then run `npm run format` and commit the reformat **alone**; add that commit's SHA to `.git-blame-ignore-revs` in a third commit
+- [ ] `npm run typecheck && npm test` still green (formatting must not change behavior; watch `src/admin/index.html` if included)
+
+## Phase 4 — oxlint (+ type-aware)
+- [ ] Add `oxlint` and `oxlint-tsgolint` devDeps
+- [ ] `.oxlintrc.json`: plugins `typescript`, `unicorn`, `oxc`, `import`, `node`, `vitest`; categories `correctness: error`, `suspicious: warn`; `options.typeAware: true`; type-aware rules `typescript/no-floating-promises`, `no-misused-promises`, `await-thenable`, `no-unnecessary-type-assertion` as errors; `ignorePatterns` for `dist`, `mcpb`, `coverage`, `src/admin/vendor`. Override for `test/**` if needed
+- [ ] Script `"lint": "oxlint"` (and `lint:fix` with `--fix`)
+- [ ] Run it; fix real findings in small commits. Turn off noisy rules only with a reason recorded in Notes. Promote `suspicious` to `error` once clean
+- [ ] Watch for real bugs worth flagging separately (floating promises in `server.ts` / `admin-client.ts` / `src/admin/app.ts` are the likely spots)
+- [ ] `npm test` green; commit
+
+## Phase 5 — CI, docs, wrap-up
+- [ ] `.github/workflows/test.yml`: add `npm run format:check` and `npm run lint` before `typecheck`
+- [ ] `AGENTS.md`: Commands block (add `lint`, `format`, `format:check`; test commands); rewrite the testing paragraph for Vitest (`vi`, `vi.mock`, `@vitest-environment jsdom`, `vitest.config.ts` thresholds, no `--experimental-vm-modules`); replace "The repo has no linter"; drop "TypeScript is pinned to 6.x because ts-jest…"; mention `.git-blame-ignore-revs`
+- [ ] Check `README.md` for any Jest/TS 6 mentions (contributing section)
+- [ ] Full run: `npm ci && npm run format:check && npm run lint && npm run typecheck && npm run build && npm run test:coverage && npm run build:mcpb && npm pack --dry-run`
+- [ ] Delete `docs/plans/ts7-oxc.md`; commit; push and open PR to `develop` (ask before pushing)
+
+---
+
+## Critical files
+`package.json`, `package-lock.json`, `tsconfig.json`, `test/tsconfig.json`, new `vitest.config.ts` / `.oxfmtrc.json` / `.oxlintrc.json` / `.git-blame-ignore-revs`, `test/*.test.ts` (esp. `commands.test.ts`, `entry-points.test.ts`, `admin-app.test.ts`), `.github/workflows/test.yml`, `.github/dependabot.yml`, `AGENTS.md`.
+
+## Verification
+Per phase: the green-check step listed in it. End to end (Phase 5): the full command chain above, plus a manual smoke run `npm run start:root` → `front-proxy add test.local:3000`, admin page at `front-proxy.localhost` loads, Ctrl+C cleans `/etc/hosts`. CI on the PR must pass, including Codecov upload of `coverage/lcov.info`.
+
+Keep config/code comments minimal (user preference); explain choices in the PR body instead.
+
+## Notes
+
+_(decisions and re-baselines recorded during the work go here)_
