@@ -252,8 +252,10 @@ npm start                    # build, then run the proxy from dist/, without the
 npm run dev                  # same, rebuilding and restarting on file changes
 npm run start:root -- list   # build, then run through the sudo wrapper, like the installed CLI
 npm run typecheck            # type-check src/ and test/
-npm test                     # run the tests (Jest with ts-jest, straight from src/)
-npm run test:coverage        # same, with coverage (fails below the thresholds in package.json)
+npm run lint                 # lint with oxlint, type-aware rules included (lint:fix fixes what it can)
+npm run format               # format with oxfmt (format:check only checks)
+npm test                     # run the tests (Vitest, straight from src/)
+npm run test:coverage        # same, with coverage (fails below the thresholds in vitest.config.ts)
 npm pack --dry-run           # list the files that get published to npm
 npm run build:mcpb           # build front-proxy.mcpb, the Claude Desktop bundle
 ```
