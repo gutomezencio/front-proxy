@@ -53,12 +53,12 @@ Order rationale: Vitest first, still on TS 6, so test regressions aren't mixed w
 
 ## Phase 4 — oxlint (+ type-aware)
 
-- [ ] Add `oxlint` and `oxlint-tsgolint` devDeps
-- [ ] `.oxlintrc.json`: plugins `typescript`, `unicorn`, `oxc`, `import`, `node`, `vitest`; categories `correctness: error`, `suspicious: warn`; `options.typeAware: true`; type-aware rules `typescript/no-floating-promises`, `no-misused-promises`, `await-thenable`, `no-unnecessary-type-assertion` as errors; `ignorePatterns` for `dist`, `mcpb`, `coverage`, `src/admin/vendor`. Override for `test/**` if needed
-- [ ] Script `"lint": "oxlint"` (and `lint:fix` with `--fix`)
-- [ ] Run it; fix real findings in small commits. Turn off noisy rules only with a reason recorded in Notes. Promote `suspicious` to `error` once clean
-- [ ] Watch for real bugs worth flagging separately (floating promises in `server.ts` / `admin-client.ts` / `src/admin/app.ts` are the likely spots)
-- [ ] `npm test` green; commit
+- [x] Add `oxlint` and `oxlint-tsgolint` devDeps
+- [x] `.oxlintrc.json`: plugins `typescript`, `unicorn`, `oxc`, `import`, `node`, `vitest`; categories `correctness: error`, `suspicious: warn`; `options.typeAware: true`; type-aware rules `typescript/no-floating-promises`, `no-misused-promises`, `await-thenable`, `no-unnecessary-type-assertion` as errors; `ignorePatterns` for `dist`, `mcpb`, `coverage`, `src/admin/vendor`. Override for `test/**` if needed
+- [x] Script `"lint": "oxlint"` (and `lint:fix` with `--fix`)
+- [x] Run it; fix real findings in small commits. Turn off noisy rules only with a reason recorded in Notes. Promote `suspicious` to `error` once clean
+- [x] Watch for real bugs worth flagging separately (floating promises in `server.ts` / `admin-client.ts` / `src/admin/app.ts` are the likely spots)
+- [x] `npm test` green; commit
 
 ## Phase 5 — CI, docs, wrap-up
 
@@ -89,3 +89,7 @@ Keep config/code comments minimal (user preference); explain choices in the PR b
 - Phase 2: TS 7.0.2 typechecks both configs with no new errors, and accepted `esModuleInterop: true` (only `false` is an error); removed anyway since it's always on. `dist/` is byte-identical to the TS 6 build. `tsc --watch` works.
 - Phase 3 style: `src/`+`scripts/` used semicolons and `test/` didn't; the user chose **no semicolons** everywhere, width 120 (least churn for both folders), single quotes. oxfmt 0.83.
 - Phase 3 file types: TS/JS, Markdown, YAML, CSS and JSON are formatted. Skipped: `*.html` (whitespace-sensitive output like `<strong class="brand"\n>` reads worse), and the JSON that tools write (`package.json`; `server.json` and `plugins/**/*.json` from `sync-version.js`), so release PRs pass `format:check`.
+- Phase 4: oxlint 1.98 + oxlint-tsgolint 7.0.2009; `correctness` and `suspicious` both `error`. No real bugs found: every flagged promise in `src/admin/app.ts` already had its own `try/catch` (now marked `void`), and `proxy-server.ts`'s `runCommand` handles async failures itself.
+- Rules turned off, and why: `no-base-to-string` (deliberate `String()` coercion of untrusted headers/JSON/yargs values, already guarded); `no-unsafe-type-assertion` (43 DOM/JSON-boundary casts; replacing them with type guards is its own refactor); `no-unnecessary-type-parameters` (`$<T>()` mirrors `querySelector<T>`); `unicorn/consistent-function-scoping` (helpers kept next to their only caller); `import/no-named-as-default-member` (fast-check's documented `fc.*` style). Tests: `vitest/require-mock-type-parameters` and `unbound-method` (`expect(mock.method)`); fuzz tests: `no-conditional-expect` (properties branch on generated input); `src/bin-running.ts`: `no-unassigned-import` (side-effect import is the point).
+- Rule options: `no-misused-promises` with `checksVoidReturn.arguments: false` (async event listeners that catch their own errors); `no-unused-vars` with `ignoreRestSiblings` (`build-mcpb.js` drops keys with a rest spread).
+- `isTTY` is `undefined` at runtime for pipes although Node types it `boolean`, hence `?? false` in `output.ts`.
