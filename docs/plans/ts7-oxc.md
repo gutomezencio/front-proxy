@@ -45,11 +45,11 @@ Order rationale: Vitest first, still on TS 6, so test regressions aren't mixed w
 
 ## Phase 3 — oxfmt
 
-- [ ] Add `oxfmt` devDep; `.oxfmtrc.json` matching current style (no semicolons, single quotes, 2-space indent; pick `printWidth` that minimizes churn — try 100 and 120 and compare `git diff --stat`)
-- [ ] Ignore: `dist/`, `mcpb/`, `coverage/`, `src/admin/vendor/`, `package-lock.json`. Decide on markdown/YAML (format if the diff is clean; otherwise TS/JS/JSON only) and record the choice in Notes
-- [ ] Scripts: `"format": "oxfmt"`, `"format:check": "oxfmt --check"`
-- [ ] Commit config alone, then run `npm run format` and commit the reformat **alone**; add that commit's SHA to `.git-blame-ignore-revs` in a third commit
-- [ ] `npm run typecheck && npm test` still green (formatting must not change behavior; watch `src/admin/index.html` if included)
+- [x] Add `oxfmt` devDep; `.oxfmtrc.json` matching current style (no semicolons, single quotes, 2-space indent; pick `printWidth` that minimizes churn — try 100 and 120 and compare `git diff --stat`)
+- [x] Ignore: `dist/`, `mcpb/`, `coverage/`, `src/admin/vendor/`, `package-lock.json`. Decide on markdown/YAML (format if the diff is clean; otherwise TS/JS/JSON only) and record the choice in Notes
+- [x] Scripts: `"format": "oxfmt"`, `"format:check": "oxfmt --check"`
+- [x] Commit config alone, then run `npm run format` and commit the reformat **alone**; add that commit's SHA to `.git-blame-ignore-revs` in a third commit
+- [x] `npm run typecheck && npm test` still green (formatting must not change behavior; watch `src/admin/index.html` if included)
 
 ## Phase 4 — oxlint (+ type-aware)
 
@@ -87,3 +87,5 @@ Keep config/code comments minimal (user preference); explain choices in the PR b
 - `hosts-validation.fuzz.test.ts`: fast-check reads a property's return value, and Vitest's `expect()` returns one where Jest's returned `undefined`, so the expression-bodied property now has a block body.
 - `child_process` (bare specifier, as `src/` imports it) is the only mock `entry-points.test.ts` needs; `vi.resetModules()` keeps the mock registry.
 - Phase 2: TS 7.0.2 typechecks both configs with no new errors, and accepted `esModuleInterop: true` (only `false` is an error); removed anyway since it's always on. `dist/` is byte-identical to the TS 6 build. `tsc --watch` works.
+- Phase 3 style: `src/`+`scripts/` used semicolons and `test/` didn't; the user chose **no semicolons** everywhere, width 120 (least churn for both folders), single quotes. oxfmt 0.83.
+- Phase 3 file types: TS/JS, Markdown, YAML, CSS and JSON are formatted. Skipped: `*.html` (whitespace-sensitive output like `<strong class="brand"\n>` reads worse), and the JSON that tools write (`package.json`; `server.json` and `plugins/**/*.json` from `sync-version.js`), so release PRs pass `format:check`.
