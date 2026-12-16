@@ -1,4 +1,4 @@
-import { jest } from '@jest/globals'
+import { vi } from 'vitest'
 import { blankLine, colors, error, info, spinner, success, useStderr } from '../src/output.js'
 
 describe('output', () => {
@@ -7,12 +7,12 @@ describe('output', () => {
   beforeEach(() => {
     delete process.env.FORCE_COLOR
     delete process.env.NO_COLOR
-    jest.spyOn(console, 'log').mockImplementation(() => {})
-    jest.spyOn(console, 'error').mockImplementation(() => {})
+    vi.spyOn(console, 'log').mockImplementation(() => {})
+    vi.spyOn(console, 'error').mockImplementation(() => {})
   })
 
   afterEach(() => {
-    jest.restoreAllMocks()
+    vi.restoreAllMocks()
     process.env = { ...env }
   })
 
@@ -41,7 +41,7 @@ describe('output', () => {
   })
 
   it('a spinner without a TTY only prints its final line', () => {
-    const write = jest.spyOn(process.stdout, 'write')
+    const write = vi.spyOn(process.stdout, 'write')
 
     spinner('Working…').succeed('Done')
 
@@ -51,15 +51,15 @@ describe('output', () => {
 
   it('a spinner on a TTY animates, hides the cursor and restores it when done', () => {
     const isTTY = Object.getOwnPropertyDescriptor(process.stdout, 'isTTY')
-    const write = jest.spyOn(process.stdout, 'write').mockImplementation(() => true)
+    const write = vi.spyOn(process.stdout, 'write').mockImplementation(() => true)
 
-    jest.useFakeTimers()
+    vi.useFakeTimers()
     Object.defineProperty(process.stdout, 'isTTY', { value: true, configurable: true })
 
     try {
       const working = spinner('Working…')
 
-      jest.advanceTimersByTime(160)
+      vi.advanceTimersByTime(160)
       working.fail('Failed', 'details')
       working.stop()
 
@@ -72,7 +72,7 @@ describe('output', () => {
       expect(output.endsWith('\x1b[?25h')).toBe(true)
       expect(console.error).toHaveBeenCalledWith(expect.stringContaining('Failed'))
     } finally {
-      jest.useRealTimers()
+      vi.useRealTimers()
       if (isTTY) {
         Object.defineProperty(process.stdout, 'isTTY', isTTY)
       } else {
@@ -83,7 +83,7 @@ describe('output', () => {
 
   it('useStderr sends everything to stderr and never animates', () => {
     const isTTY = Object.getOwnPropertyDescriptor(process.stdout, 'isTTY')
-    const write = jest.spyOn(process.stdout, 'write').mockImplementation(() => true)
+    const write = vi.spyOn(process.stdout, 'write').mockImplementation(() => true)
 
     Object.defineProperty(process.stdout, 'isTTY', { value: true, configurable: true })
     useStderr()
@@ -95,7 +95,7 @@ describe('output', () => {
 
       expect(console.log).not.toHaveBeenCalled()
       expect(write).not.toHaveBeenCalled()
-      expect(jest.mocked(console.error).mock.calls.map(([text]) => text)).toEqual(['ℹ Running\n', '', '✔ Done\n'])
+      expect(vi.mocked(console.error).mock.calls.map(([text]) => text)).toEqual(['ℹ Running\n', '', '✔ Done\n'])
     } finally {
       useStderr(false)
       if (isTTY) {

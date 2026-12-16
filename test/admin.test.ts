@@ -1,4 +1,4 @@
-import { jest } from '@jest/globals'
+import { vi } from 'vitest'
 import type { AddressInfo } from 'net'
 import fs from 'fs'
 import http from 'http'
@@ -38,8 +38,8 @@ describe('admin page', () => {
 
   beforeEach(async () => {
     dir = fs.mkdtempSync(join(os.tmpdir(), 'front-proxy-'))
-    jest.spyOn(console, 'log').mockImplementation(() => {})
-    jest.spyOn(console, 'warn').mockImplementation(() => {})
+    vi.spyOn(console, 'log').mockImplementation(() => {})
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
 
     target = http.createServer((req, res) => res.end(`hello from ${req.url}`))
     await new Promise<void>((done) => target.listen(0, '127.0.0.1', done))
@@ -62,7 +62,7 @@ describe('admin page', () => {
   afterEach(async () => {
     await hapiServer.stop()
     await new Promise<void>((done) => target.close(() => done()))
-    jest.restoreAllMocks()
+    vi.restoreAllMocks()
     fs.rmSync(dir, { recursive: true, force: true })
   })
 

@@ -1,4 +1,4 @@
-import { jest } from '@jest/globals'
+import { vi } from 'vitest'
 import fs from 'fs'
 import http from 'http'
 import os from 'os'
@@ -54,13 +54,13 @@ describe('admin client', () => {
   beforeEach(() => {
     dir = fs.mkdtempSync(join(os.tmpdir(), 'front-proxy-'))
     hapiServer = null
-    jest.spyOn(console, 'log').mockImplementation(() => {})
-    jest.spyOn(console, 'warn').mockImplementation(() => {})
+    vi.spyOn(console, 'log').mockImplementation(() => {})
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
   })
 
   afterEach(async () => {
     await hapiServer?.stop()
-    jest.restoreAllMocks()
+    vi.restoreAllMocks()
     fs.rmSync(dir, { recursive: true, force: true })
   })
 

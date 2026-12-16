@@ -1,4 +1,4 @@
-import { jest } from '@jest/globals'
+import { vi } from 'vitest'
 import type { AddressInfo } from 'net'
 import fs from 'fs'
 import net from 'net'
@@ -25,7 +25,7 @@ const createServer = (dir, proxyHosts = {}) => {
   return server
 }
 
-const logged = () => jest.mocked(console.log).mock.calls.map(([line]) => line).join('\n')
+const logged = () => vi.mocked(console.log).mock.calls.map(([line]) => line).join('\n')
 
 // The CN of the cert the HTTPS server presents for `servername`.
 const servedCertName = (port, servername) =>
@@ -44,10 +44,10 @@ describe('Server lifecycle', () => {
   beforeEach(() => {
     dir = fs.mkdtempSync(join(os.tmpdir(), 'front-proxy-'))
     listeners = Object.fromEntries(stopSignals.map((signal) => [signal, process.listeners(signal)]))
-    jest.spyOn(console, 'log').mockImplementation(() => {})
-    jest.spyOn(console, 'warn').mockImplementation(() => {})
-    jest.spyOn(console, 'error').mockImplementation(() => {})
-    jest.spyOn(process, 'exit').mockImplementation((() => undefined) as never)
+    vi.spyOn(console, 'log').mockImplementation(() => {})
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    vi.spyOn(process, 'exit').mockImplementation((() => undefined) as never)
   })
 
   afterEach(() => {
@@ -57,7 +57,7 @@ describe('Server lifecycle', () => {
         .filter((listener) => !listeners[signal].includes(listener))
         .forEach((listener) => process.removeListener(signal, listener))
     })
-    jest.restoreAllMocks()
+    vi.restoreAllMocks()
     process.exitCode = undefined
     fs.rmSync(dir, { recursive: true, force: true })
   })
@@ -135,7 +135,7 @@ describe('Server lifecycle', () => {
     const server = createServer(dir, { 'my.local': { port: 3000, cert: 'missing' } })
 
     expect(server.getSecureContexts()).toEqual({})
-    expect(jest.mocked(console.warn).mock.calls[0][0]).toContain('Cert "missing" for my.local not found')
+    expect(vi.mocked(console.warn).mock.calls[0][0]).toContain('Cert "missing" for my.local not found')
   })
 
   it('cleans up and exits with 1 when a port is taken', async () => {
@@ -153,7 +153,7 @@ describe('Server lifecycle', () => {
     }
 
     expect(process.exitCode).toBe(1)
-    expect(jest.mocked(console.error).mock.calls[0][0]).toContain("front-proxy couldn't start")
+    expect(vi.mocked(console.error).mock.calls[0][0]).toContain("front-proxy couldn't start")
     // A failed start never keeps the hosts, even with --persist-hosts.
     expect(fs.readFileSync(server.hostFilePath, 'utf8')).toBe('127.0.0.1 localhost\n')
   })
@@ -164,7 +164,7 @@ describe('Server lifecycle', () => {
     server.hostFilePath = join(dir, 'missing', 'hosts')
     await server.stop()
 
-    expect(jest.mocked(console.error).mock.calls[0][0]).toContain("Couldn't clean")
+    expect(vi.mocked(console.error).mock.calls[0][0]).toContain("Couldn't clean")
     expect(logged()).toContain('The next start cleans them')
   })
 })
@@ -179,13 +179,13 @@ describe('generateCerts', () => {
     dir = fs.mkdtempSync(join(os.tmpdir(), 'front-proxy-'))
     bin = fs.mkdtempSync(join(os.tmpdir(), 'front-proxy-bin-'))
     writeFakeMkcert(bin)
-    jest.spyOn(console, 'log').mockImplementation(() => {})
-    jest.spyOn(console, 'warn').mockImplementation(() => {})
-    jest.spyOn(console, 'error').mockImplementation(() => {})
+    vi.spyOn(console, 'log').mockImplementation(() => {})
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
+    vi.spyOn(console, 'error').mockImplementation(() => {})
   })
 
   afterEach(() => {
-    jest.restoreAllMocks()
+    vi.restoreAllMocks()
     process.exitCode = undefined
     fs.rmSync(dir, { recursive: true, force: true })
     fs.rmSync(bin, { recursive: true, force: true })
@@ -221,7 +221,7 @@ describe('generateCerts', () => {
     await server.generateCerts('new.local')
 
     expect(readKeysFile('new.local')).toBe('cert for new.local')
-    expect(jest.mocked(console.warn).mock.calls[0][0]).toContain("new.local isn't in the proxy config yet")
+    expect(vi.mocked(console.warn).mock.calls[0][0]).toContain("new.local isn't in the proxy config yet")
     expect(config(server)['new.local']).toBeUndefined()
   })
 
@@ -231,14 +231,14 @@ describe('generateCerts', () => {
     await server.generateCerts(true)
 
     expect(process.exitCode).toBe(1)
-    expect(jest.mocked(console.error).mock.calls[0][0]).toContain('mkcert: boom')
+    expect(vi.mocked(console.error).mock.calls[0][0]).toContain('mkcert: boom')
     expect(config(server)['fail.local']).toEqual({ port: 3000 })
   })
 
   it('needs at least one host', async () => {
     await createServer({}).generateCerts(true)
 
-    expect(jest.mocked(console.error).mock.calls[0][0]).toContain('No hosts configured')
+    expect(vi.mocked(console.error).mock.calls[0][0]).toContain('No hosts configured')
   })
 
   it('explains how to install mkcert when it is not on the PATH', async () => {
@@ -247,7 +247,7 @@ describe('generateCerts', () => {
     server.mkcertPath = join(bin, 'missing-mkcert')
     await server.generateCerts(true)
 
-    expect(jest.mocked(console.error).mock.calls[0][0]).toContain('mkcert was not found')
+    expect(vi.mocked(console.error).mock.calls[0][0]).toContain('mkcert was not found')
   })
 
   it('returns what it created, what failed and what is not configured yet', async () => {

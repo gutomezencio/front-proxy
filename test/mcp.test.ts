@@ -1,4 +1,4 @@
-import { jest } from '@jest/globals'
+import { vi } from 'vitest'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
 import fs from 'fs'
@@ -24,8 +24,8 @@ const state = (overrides = {}) => ({
 
 // The admin client the MCP server would use to reach a running proxy.
 const fakeAdminClient = () => ({
-  reach: jest.fn(async () => ({ running: false })),
-  apply: jest.fn(async () => ({ ...state(), httpsNeedsRestart: false })),
+  reach: vi.fn(async () => ({ running: false })),
+  apply: vi.fn(async () => ({ ...state(), httpsNeedsRestart: false })),
 })
 
 describe('MCP server', () => {
@@ -46,9 +46,9 @@ describe('MCP server', () => {
   beforeEach(async () => {
     dir = fs.mkdtempSync(join(os.tmpdir(), 'front-proxy-'))
     bin = fs.mkdtempSync(join(os.tmpdir(), 'front-proxy-bin-'))
-    jest.spyOn(console, 'log').mockImplementation(() => {})
-    jest.spyOn(console, 'warn').mockImplementation(() => {})
-    jest.spyOn(console, 'error').mockImplementation(() => {})
+    vi.spyOn(console, 'log').mockImplementation(() => {})
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
+    vi.spyOn(console, 'error').mockImplementation(() => {})
 
     server = new Server()
     server.hostFilePath = join(dir, 'hosts')
@@ -67,7 +67,7 @@ describe('MCP server', () => {
 
   afterEach(async () => {
     await client.close()
-    jest.restoreAllMocks()
+    vi.restoreAllMocks()
     process.exitCode = undefined
     fs.rmSync(dir, { recursive: true, force: true })
     fs.rmSync(bin, { recursive: true, force: true })
@@ -269,12 +269,12 @@ describe('MCP server', () => {
 describe('startMcpServer', () => {
   afterEach(() => {
     useStderr(false)
-    jest.restoreAllMocks()
+    vi.restoreAllMocks()
   })
 
   it('connects to the transport and logs to stderr only', async () => {
-    const log = jest.spyOn(console, 'log').mockImplementation(() => {})
-    const error = jest.spyOn(console, 'error').mockImplementation(() => {})
+    const log = vi.spyOn(console, 'log').mockImplementation(() => {})
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {})
     const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair()
     const client = new Client({ name: 'test', version: '1.0.0' })
 

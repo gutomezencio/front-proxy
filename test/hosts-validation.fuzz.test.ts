@@ -50,7 +50,9 @@ describe('hosts validation (fuzz)', () => {
       .map((labels) => labels.join('.'))
       .filter((h) => /\D/.test(h.split('.').at(-1) ?? '') && h !== 'localhost' && h !== adminHost)
 
-    fc.assert(fc.property(host, (h) => expect(validateHost(h)).toBeNull()))
+    fc.assert(fc.property(host, (h) => {
+      expect(validateHost(h)).toBeNull()
+    }))
   })
 
   it('returns a usable port or an error', () => {

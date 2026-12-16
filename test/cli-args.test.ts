@@ -1,4 +1,4 @@
-import { jest } from '@jest/globals'
+import { vi } from 'vitest'
 import { parseCliArgs } from '../src/cli-args.js'
 
 describe('parseCliArgs', () => {
@@ -43,8 +43,8 @@ describe('parseCliArgs', () => {
   })
 
   it('rejects unknown commands and --flags', () => {
-    jest.spyOn(console, 'error').mockImplementation(() => {})
-    jest.spyOn(process, 'exit').mockImplementation((code) => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    vi.spyOn(process, 'exit').mockImplementation((code) => {
       throw new Error(`exit ${code}`)
     })
 
@@ -53,6 +53,6 @@ describe('parseCliArgs', () => {
     expect(() => parseCliArgs(['add', 'my.local:3000', '--persist-hosts'])).toThrow('exit 1')
     expect(() => parseCliArgs(['mcp', 'extra'])).toThrow('exit 1')
 
-    jest.restoreAllMocks()
+    vi.restoreAllMocks()
   })
 })

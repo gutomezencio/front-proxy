@@ -1,4 +1,4 @@
-import { jest } from '@jest/globals'
+import { vi } from 'vitest'
 import type { AddressInfo } from 'net'
 import fs from 'fs'
 import http from 'http'
@@ -27,11 +27,11 @@ describe('Server', () => {
 
   beforeEach(() => {
     dir = fs.mkdtempSync(join(os.tmpdir(), 'front-proxy-'))
-    jest.spyOn(console, 'log').mockImplementation(() => {})
+    vi.spyOn(console, 'log').mockImplementation(() => {})
   })
 
   afterEach(() => {
-    jest.restoreAllMocks()
+    vi.restoreAllMocks()
     fs.rmSync(dir, { recursive: true, force: true })
   })
 
@@ -58,7 +58,7 @@ describe('Server', () => {
   it('skips config entries that could inject into the hosts file or escape the keys folder', () => {
     const server = createServer(dir)
 
-    jest.spyOn(console, 'warn').mockImplementation(() => {})
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
     fs.writeFileSync(
       server.proxyHostsPath,
       JSON.stringify({
@@ -165,7 +165,7 @@ describe('Server', () => {
     it('stop runs once', async () => {
       const server = createServer(dir)
 
-      jest.spyOn(process, 'exit').mockImplementation((() => undefined) as never)
+      vi.spyOn(process, 'exit').mockImplementation((() => undefined) as never)
       await Promise.all([server.stop(), server.stop()])
 
       expect(process.exit).toHaveBeenCalledTimes(1)
@@ -174,7 +174,7 @@ describe('Server', () => {
     it('stop removes the hosts, unless they are persisted', async () => {
       const server = createServer(dir, { 'my.local': { port: 3000 }, 'api.local': { port: 4000 } })
 
-      jest.spyOn(process, 'exit').mockImplementation((() => undefined) as never)
+      vi.spyOn(process, 'exit').mockImplementation((() => undefined) as never)
 
       server.writeHostsFile()
       server.persistHosts = true
@@ -194,18 +194,18 @@ describe('Server', () => {
   it('add, remove and list explain what went wrong', () => {
     const server = createServer(dir, { 'my.local': { port: 3000 } })
 
-    jest.spyOn(console, 'error').mockImplementation(() => {})
+    vi.spyOn(console, 'error').mockImplementation(() => {})
 
     server.add({ host: 'my.local', port: 4000 })
     server.remove('other.local')
 
-    expect(jest.mocked(console.error).mock.calls[0][0]).toContain('my.local is already added')
-    expect(jest.mocked(console.error).mock.calls[1][0]).toContain('Host not found')
+    expect(vi.mocked(console.error).mock.calls[0][0]).toContain('my.local is already added')
+    expect(vi.mocked(console.error).mock.calls[1][0]).toContain('Host not found')
     expect(readConfig(server)['my.local']).toEqual({ port: 3000 })
 
     createServer(dir).list()
 
-    expect(jest.mocked(console.log).mock.calls.at(-1)![0]).toContain('No hosts configured')
+    expect(vi.mocked(console.log).mock.calls.at(-1)![0]).toContain('No hosts configured')
 
     // The same limit as the admin page and the MCP server.
     const full = createServer(
@@ -215,7 +215,7 @@ describe('Server', () => {
 
     full.add({ host: 'one-more.local', port: 5000 })
 
-    expect(jest.mocked(console.error).mock.calls[2][0]).toContain('front-proxy supports up to 100 hosts')
+    expect(vi.mocked(console.error).mock.calls[2][0]).toContain('front-proxy supports up to 100 hosts')
   })
 
   it('list prints every configured host', () => {

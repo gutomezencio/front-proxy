@@ -1,4 +1,4 @@
-import { jest } from '@jest/globals'
+import { vi } from 'vitest'
 import fs from 'fs'
 import os from 'os'
 import { join } from 'path'
@@ -6,16 +6,20 @@ import { join } from 'path'
 // The entry scripts run on import, so each test sets process.argv first and imports a fresh
 // copy. child_process is mocked: nothing is spawned and mkcert never runs.
 
-const child = {
-  on: jest.fn<(event: string, listener: (code: number | null) => void) => void>(),
-  kill: jest.fn(),
-}
-const spawn = jest.fn<(command: string, args: string[], options: { env: NodeJS.ProcessEnv }) => typeof child>(() => child)
+const { child, spawn } = vi.hoisted(() => {
+  const child = {
+    on: vi.fn<(event: string, listener: (code: number | null) => void) => void>(),
+    kill: vi.fn(),
+  }
+  const spawn = vi.fn<(command: string, args: string[], options: { env: NodeJS.ProcessEnv }) => typeof child>(() => child)
 
-jest.unstable_mockModule('child_process', () => ({
+  return { child, spawn }
+})
+
+vi.mock('child_process', () => ({
   spawn,
-  execFile: jest.fn(),
-  execFileSync: jest.fn(),
+  execFile: vi.fn(),
+  execFileSync: vi.fn(),
 }))
 
 describe('entry points', () => {
@@ -28,12 +32,12 @@ describe('entry points', () => {
     dir = fs.mkdtempSync(join(os.tmpdir(), 'front-proxy-'))
     process.env.FRONT_PROXY_HOME = join(dir, 'config')
     listeners = Object.fromEntries(signals.map((signal) => [signal, process.listeners(signal)]))
-    jest.spyOn(console, 'log').mockImplementation(() => {})
-    jest.spyOn(console, 'error').mockImplementation(() => {})
+    vi.spyOn(console, 'log').mockImplementation(() => {})
+    vi.spyOn(console, 'error').mockImplementation(() => {})
     spawn.mockClear()
     child.on.mockClear()
     child.kill.mockClear()
-    jest.resetModules()
+    vi.resetModules()
   })
 
   afterEach(() => {
@@ -45,7 +49,7 @@ describe('entry points', () => {
     process.argv = argv
     process.exitCode = undefined
     delete process.env.FRONT_PROXY_HOME
-    jest.restoreAllMocks()
+    vi.restoreAllMocks()
     fs.rmSync(dir, { recursive: true, force: true })
   })
 
@@ -60,7 +64,7 @@ describe('entry points', () => {
     expect(args).toContain(`FRONT_PROXY_HOME=${process.env.FRONT_PROXY_HOME}`)
     expect(args.at(-1)).toBe('--persist-hosts')
     expect(options.env.FRONT_PROXY_HOME).toBe(process.env.FRONT_PROXY_HOME)
-    expect(jest.mocked(console.log).mock.calls[0][0]).toContain('front-proxy needs your password')
+    expect(vi.mocked(console.log).mock.calls[0][0]).toContain('front-proxy needs your password')
     expect(fs.existsSync(join(process.env.FRONT_PROXY_HOME!, 'proxyHosts.json'))).toBe(true)
 
     // Ctrl+C also reaches the sudo child, which cleans up; the wrapper only waits for it.
@@ -122,6 +126,6 @@ describe('entry points', () => {
     await import('../src/proxy-server.js')
 
     expect(process.exitCode).toBe(1)
-    expect(jest.mocked(console.error).mock.calls[0][0]).toContain('Port 443 is used by front-proxy itself')
+    expect(vi.mocked(console.error).mock.calls[0][0]).toContain('Port 443 is used by front-proxy itself')
   })
 })

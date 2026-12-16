@@ -2,8 +2,8 @@ import fs from 'fs'
 import { join } from 'path'
 
 // Stands in for mkcert: writes the cert files, or fails for fail.local. A "fail-install" or
-// "fail-default" file next to it makes `-install` or the default cert fail. (A file, because
-// Jest gives tests their own process.env, which child processes don't see.)
+// "fail-default" file next to it makes `-install` or the default cert fail. (A file, so child
+// processes see it whatever the test runner does with process.env.)
 const script = `#!/usr/bin/env node
 const fs = require('fs')
 const path = require('path')
