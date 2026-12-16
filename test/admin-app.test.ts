@@ -334,4 +334,99 @@ describe('admin page', () => {
 
     expect(message()).toContain("Couldn't load the hosts: Request failed (502)")
   })
+
+  it('labels a cert named after another host, and a cert whose files are missing', async () => {
+    const hosts = { 'alias.local': entry(6000, 'own', 'shared'), 'gone.local': entry(6100, 'missing', 'gone.local') }
+
+    api.state = {
+      ...api.state,
+      config: { ...api.state.config, ...hosts },
+      active: { ...api.state.active, ...hosts },
+    }
+    window.dispatchEvent(new Event('focus'))
+    await flush()
+
+    expect(row('alias.local').textContent).toContain('Cert: shared')
+    expect(row('gone.local').textContent).toContain('Cert "gone.local" not found')
+    expect(row('gone.local').querySelector('.cert-note').textContent).toMatch(/cert files weren't found/)
+  })
+
+  it('keeps the table as it is when a refresh finds no changes', async () => {
+    const before = row('alias.local')
+
+    window.dispatchEvent(new Event('focus'))
+    await flush()
+
+    expect(row('alias.local')).toBe(before)
+  })
+
+  it('does not refresh while the tab is hidden', async () => {
+    const calls = api.requests.length
+
+    Object.defineProperty(document, 'hidden', { value: true, configurable: true })
+    document.dispatchEvent(new Event('visibilitychange'))
+    await flush()
+    Object.defineProperty(document, 'hidden', { value: false, configurable: true })
+
+    expect(api.requests).toHaveLength(calls)
+  })
+
+  it('only refreshes the port status while a port is being edited', async () => {
+    await click([...row('alias.local').querySelectorAll('button')].find((b) => b.textContent === 'Edit port'))
+
+    const calls = api.requests.length
+
+    window.dispatchEvent(new Event('focus'))
+    await flush()
+
+    expect(api.requests.slice(calls).map(({ url }) => url)).toEqual(['/api/status'])
+    expect(row('alias.local').querySelector('.port-edit')).not.toBeNull()
+
+    await click([...row('alias.local').querySelectorAll('button')].find((b) => b.textContent === 'Cancel'))
+  })
+
+  it('reports the status code when an error response is not JSON', async () => {
+    const original = global.fetch
+
+    global.fetch = vi.fn(async () => ({
+      ok: false,
+      status: 500,
+      json: () => Promise.reject(new SyntaxError('Unexpected token')),
+    })) as unknown as typeof fetch
+    window.dispatchEvent(new Event('focus'))
+    await flush()
+    await flush()
+    global.fetch = original
+
+    expect(message()).toContain("Couldn't load the hosts: Request failed (500)")
+  })
+
+  it('resets the copy label and hides success messages after a while', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+
+    try {
+      const link = row('gone.local').querySelector('.copy-link')
+
+      link.click()
+      await vi.advanceTimersByTimeAsync(0)
+
+      expect(link.textContent).toBe('Copied')
+
+      await vi.advanceTimersByTimeAsync(1500)
+
+      expect(link.textContent).toBe('Copy command')
+
+      $('#apply').click()
+      await vi.advanceTimersByTimeAsync(0)
+
+      expect(message()).toContain('Changes applied')
+      expect($('#message').hidden).toBe(false)
+
+      await vi.advanceTimersByTimeAsync(5000)
+
+      expect($('#message').hidden).toBe(true)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
 })
