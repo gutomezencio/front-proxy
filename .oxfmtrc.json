@@ -1,0 +1,16 @@
+{
+  "semi": false,
+  "singleQuote": true,
+  "printWidth": 120,
+  "ignorePatterns": [
+    "dist/**",
+    "mcpb/**",
+    "coverage/**",
+    "src/admin/vendor/**",
+    "package-lock.json",
+    "package.json",
+    "server.json",
+    "plugins/**/*.json",
+    "*.html"
+  ]
+}

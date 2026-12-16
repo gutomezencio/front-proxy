@@ -23,9 +23,6 @@ updates:
         applies-to: security-updates
         patterns: ['*']
     ignore:
-      # ts-jest only supports TypeScript < 7 (peer typescript ">=4.3 <7"); lift once it does
-      - dependency-name: typescript
-        versions: ['>=7']
       # Keep the Node types on the oldest supported runtime (engines: node >=22.12)
       - dependency-name: '@types/node'
         update-types: ['version-update:semver-major']

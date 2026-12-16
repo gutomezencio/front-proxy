@@ -1,7 +1,7 @@
 /**
- * @jest-environment jsdom
+ * @vitest-environment jsdom
  */
-import { jest } from '@jest/globals'
+import { vi } from 'vitest'
 import fs from 'fs'
 import { join } from 'path'
 
@@ -103,12 +103,16 @@ describe('admin page', () => {
     const html = fs.readFileSync(join(adminDir, 'index.html'), 'utf8').replace('__FRONT_PROXY_TOKEN__', 'test-token')
 
     document.documentElement.innerHTML = html.replace(/^<!doctype html>\s*<html[^>]*>|<\/html>\s*$/gi, '')
-    global.fetch = jest.fn(fakeFetch) as unknown as typeof fetch
+    global.fetch = vi.fn(fakeFetch) as unknown as typeof fetch
     // jsdom doesn't implement <dialog> or the clipboard.
-    HTMLDialogElement.prototype.showModal = function showModal() { this.open = true }
-    HTMLDialogElement.prototype.close = function close() { this.open = false }
+    HTMLDialogElement.prototype.showModal = function showModal() {
+      this.open = true
+    }
+    HTMLDialogElement.prototype.close = function close() {
+      this.open = false
+    }
     Object.defineProperty(navigator, 'clipboard', {
-      value: { writeText: jest.fn(() => Promise.resolve()) },
+      value: { writeText: vi.fn(() => Promise.resolve()) },
       configurable: true,
     })
 
@@ -130,7 +134,10 @@ describe('admin page', () => {
     const own = row('own.local')
     const plain = row('plain.local')
 
-    expect([...own.querySelectorAll('.links a')].map((a) => a.href)).toEqual(['http://own.local/', 'https://own.local/'])
+    expect([...own.querySelectorAll('.links a')].map((a) => a.href)).toEqual([
+      'http://own.local/',
+      'https://own.local/',
+    ])
     expect(plain.querySelectorAll('.links a')).toHaveLength(1)
     expect(plain.querySelector('.link-disabled').getAttribute('aria-disabled')).toBe('true')
     expect(plain.querySelector('.hint').dataset.tooltip).toMatch(/Needs its own cert/)
@@ -154,7 +161,7 @@ describe('admin page', () => {
     expect(navigator.clipboard.writeText).toHaveBeenCalledWith('front-proxy generate-certs plain.local')
     expect(link.textContent).toBe('Copied')
 
-    jest.mocked(navigator.clipboard.writeText).mockRejectedValueOnce(new Error('denied'))
+    vi.mocked(navigator.clipboard.writeText).mockRejectedValueOnce(new Error('denied'))
     await click(link)
 
     expect(message()).toContain('Copy this command: front-proxy generate-certs plain.local')
@@ -191,7 +198,10 @@ describe('admin page', () => {
     form.elements.port.value = '5000'
     await submit(form)
 
-    expect(api.requests.find(({ method, url }) => method === 'POST' && url === '/api/hosts').body).toEqual({ host: 'new.local', port: 5000 })
+    expect(api.requests.find(({ method, url }) => method === 'POST' && url === '/api/hosts').body).toEqual({
+      host: 'new.local',
+      port: 5000,
+    })
     expect($('#add-error').hidden).toBe(true)
     expect($('#pending').hidden).toBe(false)
     expect(row('new.local').textContent).toContain('Pending add')
@@ -288,7 +298,7 @@ describe('admin page', () => {
   it('says HTTPS needs a restart when the proxy reports it', async () => {
     const original = global.fetch
 
-    global.fetch = jest.fn(async () => respond(200, { ...api.state, httpsNeedsRestart: true })) as unknown as typeof fetch
+    global.fetch = vi.fn(async () => respond(200, { ...api.state, httpsNeedsRestart: true })) as unknown as typeof fetch
     await click($('#apply'))
     global.fetch = original
 
@@ -316,7 +326,7 @@ describe('admin page', () => {
   it('shows an error when the proxy is not reachable', async () => {
     const original = global.fetch
 
-    global.fetch = jest.fn(async () => respond(502, {})) as unknown as typeof fetch
+    global.fetch = vi.fn(async () => respond(502, {})) as unknown as typeof fetch
     document.dispatchEvent(new Event('visibilitychange'))
     await flush()
     await flush()

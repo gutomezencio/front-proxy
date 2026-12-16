@@ -50,7 +50,16 @@ describe('hosts validation', () => {
 
   // Found by the fuzz test: String() throws on objects without a usable toString
   it('rejects objects without a usable toString instead of throwing', () => {
-    const values = [{ toString: null }, Object.create(null), { toString: () => { throw new Error('boom') } }, ['3000']]
+    const values = [
+      { toString: null },
+      Object.create(null),
+      {
+        toString: () => {
+          throw new Error('boom')
+        },
+      },
+      ['3000'],
+    ]
 
     values.forEach((value) => {
       expect(validatePort(value).error).toEqual(expect.any(String))
