@@ -28,6 +28,9 @@ jobs:
       id-token: write
       # Store the build provenance attestation
       attestations: write
+    outputs:
+      published: ${{ steps.check.outputs.published }}
+      version: ${{ steps.check.outputs.version }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -134,3 +137,26 @@ jobs:
             fi
           done
           exit 1
+
+  sync-develop:
+    needs: publish
+    if: needs.publish.outputs.published == 'false'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - name: Open a PR that merges main back into develop
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.publish.outputs.version }}
+        run: |
+          AHEAD=$(gh api "repos/$GH_REPO/compare/develop...main" --jq .ahead_by)
+          OPEN=$(gh pr list --base develop --head main --json number --jq length)
+          if [ "$AHEAD" -eq 0 ] || [ "$OPEN" -gt 0 ]; then
+            exit 0
+          fi
+          gh pr create --base develop --head main \
+            --title "Sync v$VERSION into develop" \
+            --body "Merges \`main\` back into \`develop\` after the v$VERSION release, so \`develop\` carries the new version and the next \`develop\` → \`main\` PR doesn't conflict on it."
