@@ -88,6 +88,21 @@ describe('Server lifecycle', () => {
     expect(process.exit).toHaveBeenCalled()
   })
 
+  it('stops on SIGTERM', async () => {
+    const server = createServer(dir, { 'my.local': { port: 3000 } })
+
+    await server.start({ admin: false })
+
+    const onSigterm = process.listeners('SIGTERM').find((listener) => !listeners.SIGTERM.includes(listener))
+    const stop = vi.spyOn(server, 'stop')
+
+    onSigterm!('SIGTERM')
+    await stop.mock.results[0].value
+
+    expect(stop).toHaveBeenCalledWith({ fromSignal: true })
+    expect(fs.readFileSync(server.hostFilePath, 'utf8')).toBe('127.0.0.1 localhost\n')
+  })
+
   it('serves each host its own cert over HTTPS, and the default cert otherwise', async () => {
     writeCert(dir, 'default', 'localhost')
     writeCert(dir, 'my.local')
@@ -293,6 +308,22 @@ describe('generateCerts', () => {
     expect(result).toMatchObject({ error: expect.stringContaining('mkcert: sudo needs a password') })
     expect((result as { error: string }).error).toContain('Run `mkcert -install` once in a terminal')
     expect(fs.existsSync(join(dir, '_private-my.local-cert.pem'))).toBe(false)
+  })
+
+  it('falls back to the error message when mkcert fails without writing to stderr', async () => {
+    const silent = join(bin, 'silent-mkcert')
+
+    fs.writeFileSync(silent, '#!/bin/sh\n[ "$1" = -help ] && exit 0\nexit 1\n', { mode: 0o755 })
+
+    const server = certServer({ 'my.local': { port: 3000 } })
+
+    server.mkcertPath = silent
+
+    expect(await server.createCert('my.local', ['my.local'])).toContain('Command failed')
+    expect(await server.generateCerts(true, { interactive: false })).toMatchObject({
+      ok: false,
+      error: expect.stringContaining('mkcert -install failed: Command failed'),
+    })
   })
 
   it('reports errors as results too', async () => {

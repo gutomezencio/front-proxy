@@ -1,4 +1,11 @@
-import { adminHost, normalizeHost, validateCertName, validateHost, validatePort } from '../src/hosts-validation.js'
+import {
+  adminHost,
+  hostEntryProblem,
+  normalizeHost,
+  validateCertName,
+  validateHost,
+  validatePort,
+} from '../src/hosts-validation.js'
 
 describe('hosts validation', () => {
   it('normalizes hosts', () => {
@@ -66,6 +73,12 @@ describe('hosts validation', () => {
       expect(validateCertName(value)).toEqual(expect.any(String))
       expect(validateHost(value)).toEqual(expect.any(String))
       expect(normalizeHost(value)).toBe('')
+    })
+  })
+
+  it('reports a config entry that is not an object as a bad port', () => {
+    ;[null, undefined, 3000, 'port'].forEach((entry) => {
+      expect(hostEntryProblem('my.local', entry)).toBe(validatePort(undefined).error)
     })
   })
 })

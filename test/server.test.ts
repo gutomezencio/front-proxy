@@ -2,10 +2,12 @@ import { vi } from 'vitest'
 import type { AddressInfo } from 'net'
 import fs from 'fs'
 import http from 'http'
+import net from 'net'
 import os from 'os'
 import { join } from 'path'
 import Hapi from '@hapi/hapi'
 import Server from '../src/server.js'
+import { writeCert } from './helpers/certs.js'
 
 // Points a Server at temp files so tests never touch /etc/hosts or the real config.
 const createServer = (dir, proxyHosts = {}) => {
@@ -73,6 +75,26 @@ describe('Server', () => {
     expect(console.warn).toHaveBeenCalledTimes(3)
   })
 
+  it('skips invalid entries without a warning when loading quietly', () => {
+    const server = createServer(dir)
+
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
+    fs.writeFileSync(server.proxyHostsPath, JSON.stringify({ 'my.local': { port: 3000 }, 'bad.local': null }))
+
+    expect(server.loadProxyHosts({ quiet: true })).toEqual({ 'my.local': { port: 3000 } })
+    expect(console.warn).not.toHaveBeenCalled()
+  })
+
+  it('a new host uses the cert named after it when that cert exists', () => {
+    const server = createServer(dir)
+
+    expect(server.hostEntry('my.local', 3000)).toEqual({ port: 3000 })
+
+    writeCert(dir, 'my.local')
+
+    expect(server.hostEntry('my.local', 3000)).toEqual({ port: 3000, cert: 'my.local' })
+  })
+
   it('add saves the host to the config without touching the hosts file', () => {
     const server = createServer(dir)
 
@@ -108,6 +130,15 @@ describe('Server', () => {
       const server = createServer(dir, { 'my.local': { port: 3000 }, 'api.local': { port: 4000 } })
 
       server.writeHostsFile()
+      server.writeHostsFile()
+
+      expect(readHosts(server)).toBe(`127.0.0.1 localhost\n\n${block}\n`)
+    })
+
+    it('writeHostsFile starts the block on a new line when the file does not end with one', () => {
+      const server = createServer(dir, { 'my.local': { port: 3000 }, 'api.local': { port: 4000 } })
+
+      fs.writeFileSync(server.hostFilePath, '127.0.0.1 localhost')
       server.writeHostsFile()
 
       expect(readHosts(server)).toBe(`127.0.0.1 localhost\n\n${block}\n`)
@@ -256,6 +287,31 @@ describe('Server', () => {
       const prototypeKey = await hapiServer.inject({ url: '/', headers: { host: 'constructor' } })
 
       expect(prototypeKey.statusCode).toBe(502)
+    })
+
+    it('returns 502 for a request without a Host header, or before any host is active', async () => {
+      const server = createServer(dir, { 'my.local': { port: (target.address() as AddressInfo).port } })
+
+      hapiServer = Hapi.server({ port: 0, host: '127.0.0.1' })
+      await server.startServer(hapiServer)
+      await hapiServer.start()
+
+      const raw = await new Promise<string>((done, reject) => {
+        let text = ''
+        const socket = net.connect(hapiServer.info.port, '127.0.0.1', () => socket.write('GET / HTTP/1.0\r\n\r\n'))
+        socket.on('data', (chunk) => (text += chunk))
+        socket.on('end', () => done(text))
+        socket.on('error', reject)
+      })
+
+      expect(raw).toMatch(/^HTTP\/1\.\d 502/)
+      expect(raw).toContain('no proxy rule for host ""')
+
+      server.activeHosts = undefined
+
+      const inactive = await hapiServer.inject({ url: '/', headers: { host: 'my.local' } })
+
+      expect(inactive.statusCode).toBe(502)
     })
   })
 })
